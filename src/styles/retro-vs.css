@@ -1,0 +1,678 @@
+/* ==========================================================================
+   PYKIDS-DOS v0.1 (1988–1990) — Soft Vintage CRT / MS-DOS / Turbo Pascal
+   Eye-friendly muted phosphor palette • 100% Monospace • Primordial Text UI
+   ========================================================================== */
+
+:root {
+  --dos-bg: #0e110f;
+  --dos-bg-alt: #141916;
+  --dos-border: #3d5c42;
+  --dos-border-hi: #648f6b;
+  --dos-text: #b7ceb9;
+  --dos-text-dim: #7c9680;
+  --dos-amber: #d6b66f;
+  --dos-cyan: #7fb3bf;
+  --dos-navy: #1d2d4a;
+  --dos-navy-dark: #152136;
+  --dos-teal: #244a4a;
+  --dos-purple: #4a2a4d;
+  --dos-pink: #c28ec4;
+  --dos-green: #7ec285;
+  --dos-red: #d47070;
+  --dos-menubar-bg: #263d3d;
+  --dos-menubar-fg: #d8eaea;
+  --dos-btn-bg: #161d18;
+  --dos-titlebar-inactive-bg: #1a241c;
+}
+
+/* Light Vintage Paper / 1989 Manual Theme */
+[data-theme='light'] {
+  --dos-bg: #ebe7da;
+  --dos-bg-alt: #f5f2e8;
+  --dos-border: #7a8576;
+  --dos-border-hi: #4b594a;
+  --dos-text: #1f2920;
+  --dos-text-dim: #526153;
+  --dos-amber: #7a5210;
+  --dos-cyan: #1f5c70;
+  --dos-navy: #243b5e;
+  --dos-navy-dark: #1b2d47;
+  --dos-teal: #265959;
+  --dos-purple: #5c3261;
+  --dos-pink: #7a3b7d;
+  --dos-green: #226b32;
+  --dos-red: #a33333;
+  --dos-menubar-bg: #d8d3c3;
+  --dos-menubar-fg: #1f2920;
+  --dos-btn-bg: #e5e0d0;
+  --dos-titlebar-inactive-bg: #dcd7c7;
+}
+
+[data-theme='light'] .retro-titlebar {
+  color: #f7f4e8 !important;
+}
+
+[data-theme='light'] .retro-titlebar-inactive {
+  color: #1f2920 !important;
+}
+
+[data-theme='light'] .retro-btn-primary {
+  background-color: #243b5e !important;
+  color: #f7f4e8 !important;
+}
+
+[data-theme='light'] .retro-btn-success {
+  background-color: #226b32 !important;
+  color: #f7f4e8 !important;
+}
+
+[data-theme='light'] .retro-btn-purple {
+  background-color: #5c3261 !important;
+  color: #f7f4e8 !important;
+}
+
+[data-theme='light'] .retro-btn-danger {
+  background-color: #9e2e2e !important;
+  color: #ffffff !important;
+}
+
+[data-theme='light'] .retro-tab-active {
+  background-color: #243b5e !important;
+  color: #f7f4e8 !important;
+}
+
+[data-theme='light'] .retro-dos {
+  background-color: #1c221d !important;
+  color: #b7ddb9 !important;
+}
+
+[data-theme='light'] .touch-key-btn {
+  background-color: #e5e0d0 !important;
+  color: #1f3b5c !important;
+  border-color: #4b594a !important;
+}
+
+[data-theme='light'] .cm-editor {
+  background-color: #faf8f0 !important;
+  color: #1f2920 !important;
+}
+
+[data-theme='light'] .cm-gutters {
+  background-color: #e5e0d0 !important;
+  color: #526153 !important;
+  border-right: 1px solid #7a8576 !important;
+}
+
+[data-theme='light'] .cm-activeLine {
+  background-color: rgba(36, 59, 94, 0.08) !important;
+}
+
+[data-theme='light'] .cm-activeLineGutter {
+  background-color: #d4cebc !important;
+  color: #1f2920 !important;
+}
+
+* {
+  box-sizing: border-box;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  font-family: 'Courier New', 'JetBrains Mono', Consolas, monospace !important;
+  -webkit-tap-highlight-color: rgba(127, 179, 191, 0.2);
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--dos-bg) !important;
+  color: var(--dos-text) !important;
+  font-size: 14px;
+  line-height: 1.48;
+  overflow-x: hidden;
+  /* Very subtle vintage CRT scanlines */
+  background-image: repeating-linear-gradient(
+    0deg,
+    rgba(255, 255, 255, 0.015) 0px,
+    rgba(255, 255, 255, 0.015) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+}
+
+/* Semantic Theme Accent Helpers (100% crisp in both Dark & Light themes) */
+.text-dim {
+  color: var(--dos-text-dim) !important;
+}
+.text-accent-amber {
+  color: var(--dos-amber) !important;
+}
+.text-accent-cyan {
+  color: var(--dos-cyan) !important;
+}
+.text-accent-green {
+  color: var(--dos-green) !important;
+}
+.text-accent-pink {
+  color: var(--dos-pink) !important;
+}
+.text-accent-red {
+  color: var(--dos-red) !important;
+}
+
+/* Light theme fixes for crisp readability everywhere */
+[data-theme='light'] .retro-input {
+  background-color: #ffffff !important;
+  color: #141a15 !important;
+  border-color: #4b594a !important;
+}
+
+[data-theme='light'] .retro-input:focus {
+  background-color: #fffdf0 !important;
+  color: #141a15 !important;
+  border-color: #243b5e !important;
+}
+
+[data-theme='light'] .retro-input::placeholder {
+  color: #606e62 !important;
+  opacity: 1;
+}
+
+[data-theme='light'] .retro-inset {
+  background-color: #ffffff !important;
+  color: #182119 !important;
+  border-color: #7a8576 !important;
+}
+
+[data-theme='light'] .retro-tag {
+  background-color: #ece7d5 !important;
+  color: #1f2920 !important;
+  border-color: #7a8576 !important;
+}
+
+[data-theme='light'] .retro-marquee-wrap {
+  background-color: #243b5e !important;
+  color: #f7f4e8 !important;
+}
+
+[data-theme='light'] .retro-counter-digit {
+  background-color: #1b2d47 !important;
+  color: #f7f4e8 !important;
+  border-color: #243b5e !important;
+}
+
+/* Keep text inside light-mode cards readable even if dark utility classes were present */
+[data-theme='light'] .text-white:not(.retro-titlebar *):not(.retro-btn-primary *):not(.retro-btn-success *):not(.retro-btn-purple *):not(.retro-btn-danger *):not(.retro-tab-active *) {
+  color: #182119 !important;
+  text-shadow: none !important;
+}
+
+[data-theme='light'] .retro-titlebar,
+[data-theme='light'] .retro-titlebar * {
+  color: #f7f4e8 !important;
+}
+
+[data-theme='light'] .retro-titlebar-inactive,
+[data-theme='light'] .retro-titlebar-inactive * {
+  color: #182119 !important;
+}
+
+[data-theme='light'] .retro-titlebar .retro-btn,
+[data-theme='light'] .retro-titlebar .retro-btn * {
+  color: #182119 !important;
+}
+
+[data-theme='light'] .retro-titlebar .retro-win-ctrl {
+  color: #182119 !important;
+  background-color: #ebe7da !important;
+}
+
+.font-pixel {
+  font-family: 'Press Start 2P', 'Courier New', monospace !important;
+}
+
+.font-code {
+  font-family: 'Courier New', 'JetBrains Mono', monospace !important;
+}
+
+/* Harmonize all utility colors into soft vintage CRT tones */
+header,
+footer {
+  background-color: var(--dos-bg-alt) !important;
+  color: var(--dos-text) !important;
+  border-color: var(--dos-border) !important;
+}
+
+.bg-white,
+.bg-\[\#FFFFFF\],
+.bg-\[\#C0C0C0\],
+.bg-\[\#D4D0C8\],
+.bg-\[\#EFEFEF\],
+.bg-\[\#FFFFEE\],
+.bg-\[\#FFFFCC\],
+.bg-\[\#E0E0E0\],
+.bg-\[\#D8F5D8\] {
+  background-color: var(--dos-bg-alt) !important;
+  color: var(--dos-text) !important;
+}
+
+.bg-\[\#FFE0E0\] {
+  background-color: #291616 !important;
+  color: var(--dos-red) !important;
+}
+
+.text-black,
+.text-\[\#404040\],
+.text-\[\#606060\] {
+  color: var(--dos-text) !important;
+}
+
+.text-\[\#000080\],
+.text-\[\#0000FF\] {
+  color: var(--dos-cyan) !important;
+}
+
+.text-\[\#008000\] {
+  color: var(--dos-green) !important;
+}
+
+.text-\[\#800080\] {
+  color: var(--dos-pink) !important;
+}
+
+.text-\[\#800000\],
+.text-\[\#AA0000\],
+.text-\[\#A31515\] {
+  color: var(--dos-amber) !important;
+}
+
+/* Primordial DOS Double-Line ASCII Box Window */
+.retro-window {
+  background-color: var(--dos-bg-alt) !important;
+  color: var(--dos-text) !important;
+  border: 3px double var(--dos-border) !important;
+}
+
+/* Sunken DOS Box */
+.retro-inset {
+  background-color: var(--dos-bg) !important;
+  color: var(--dos-text) !important;
+  border: 1px solid var(--dos-border) !important;
+}
+
+/* MS-DOS Terminal Output */
+.retro-dos {
+  background-color: #0b0e0c !important;
+  color: var(--dos-green) !important;
+  border: 1px dashed var(--dos-border-hi) !important;
+}
+
+/* Soft Vintage Turbo Pascal / Norton Commander Header Bar */
+.retro-titlebar {
+  background: var(--dos-navy) !important;
+  color: var(--dos-amber) !important;
+  padding: 5px 8px;
+  font-weight: 700;
+  font-size: 13px;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: 1px solid var(--dos-cyan) !important;
+  user-select: none;
+}
+
+.retro-titlebar-purple {
+  background: var(--dos-purple) !important;
+  color: #e8d5ea !important;
+  border-bottom: 1px solid var(--dos-pink) !important;
+}
+
+.retro-titlebar-teal {
+  background: var(--dos-teal) !important;
+  color: #d6eeee !important;
+  border-bottom: 1px solid var(--dos-cyan) !important;
+}
+
+.retro-titlebar-inactive {
+  background: var(--dos-titlebar-inactive-bg) !important;
+  color: var(--dos-text) !important;
+  border-bottom: 1px solid var(--dos-border) !important;
+}
+
+.retro-win-ctrl {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  font-size: 12px;
+  font-weight: 700;
+  background-color: var(--dos-bg);
+  color: var(--dos-cyan);
+  border: 1px solid var(--dos-border-hi);
+  line-height: 1;
+}
+
+/* Soft Vintage Text-Mode [ BUTTON ] */
+.retro-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background-color: var(--dos-btn-bg) !important;
+  color: var(--dos-text) !important;
+  border: 1px solid var(--dos-border-hi) !important;
+  padding: 5px 10px;
+  font-weight: 700;
+  font-size: 12px;
+  text-transform: uppercase;
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+.retro-btn:hover:not(:disabled) {
+  background-color: var(--dos-border-hi) !important;
+  color: #0b0e0c !important;
+}
+
+.retro-btn:hover:not(:disabled) * {
+  color: #0b0e0c !important;
+}
+
+.retro-btn:active:not(:disabled),
+.retro-btn-active {
+  background-color: var(--dos-amber) !important;
+  color: #0b0e0c !important;
+  border-color: var(--dos-amber) !important;
+}
+
+.retro-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.retro-btn-primary {
+  background-color: var(--dos-navy) !important;
+  color: #e6e2c8 !important;
+  border: 1px solid var(--dos-cyan) !important;
+}
+
+.retro-btn-primary:hover:not(:disabled) {
+  background-color: var(--dos-cyan) !important;
+  color: #0b0e0c !important;
+}
+
+.retro-btn-success {
+  background-color: #1e3b24 !important;
+  color: #d6f0d9 !important;
+  border: 1px solid var(--dos-green) !important;
+}
+
+.retro-btn-success:hover:not(:disabled) {
+  background-color: var(--dos-green) !important;
+  color: #0b0e0c !important;
+}
+
+.retro-btn-purple {
+  background-color: var(--dos-purple) !important;
+  color: #ebd5ed !important;
+  border: 1px solid var(--dos-pink) !important;
+}
+
+.retro-btn-purple:hover:not(:disabled) {
+  background-color: var(--dos-pink) !important;
+  color: #0b0e0c !important;
+}
+
+.retro-btn-danger {
+  background-color: #3d1c1c !important;
+  color: #f0c2c2 !important;
+  border: 1px solid var(--dos-red) !important;
+}
+
+.retro-btn-danger:hover:not(:disabled) {
+  background-color: var(--dos-red) !important;
+  color: #0b0e0c !important;
+}
+
+/* ASCII Block Progress Bar */
+.retro-progress-track {
+  background-color: var(--dos-bg) !important;
+  border: 1px solid var(--dos-border) !important;
+  height: 18px;
+  padding: 2px;
+  overflow: hidden;
+}
+
+.retro-progress-fill {
+  height: 100%;
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--dos-cyan) 0px,
+    var(--dos-cyan) 8px,
+    var(--dos-bg) 8px,
+    var(--dos-bg) 10px
+  );
+  transition: width 0.2s steps(10);
+}
+
+.retro-progress-fill-green {
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--dos-green) 0px,
+    var(--dos-green) 8px,
+    var(--dos-bg) 8px,
+    var(--dos-bg) 10px
+  );
+}
+
+.retro-progress-fill-purple {
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--dos-pink) 0px,
+    var(--dos-pink) 8px,
+    var(--dos-bg) 8px,
+    var(--dos-bg) 10px
+  );
+}
+
+/* Terminal Prompt Input */
+.retro-input {
+  background-color: var(--dos-bg) !important;
+  color: var(--dos-amber) !important;
+  border: 1px solid var(--dos-border-hi) !important;
+  padding: 7px 9px;
+  font-size: 14px;
+  outline: none;
+}
+
+.retro-input:focus {
+  border-color: var(--dos-amber) !important;
+  background-color: #121713 !important;
+}
+
+/* Text-Mode Tabs */
+.retro-tab {
+  background-color: var(--dos-bg) !important;
+  color: var(--dos-text-dim) !important;
+  border: 1px solid var(--dos-border) !important;
+  padding: 6px 12px;
+  font-weight: 700;
+  font-size: 12px;
+  text-transform: uppercase;
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+.retro-tab-active {
+  background-color: var(--dos-navy) !important;
+  color: var(--dos-amber) !important;
+  border-color: var(--dos-cyan) !important;
+}
+
+/* ASCII Tag */
+.retro-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  font-size: 11px;
+  font-weight: 700;
+  border: 1px solid var(--dos-border) !important;
+  background-color: var(--dos-bg) !important;
+  color: var(--dos-amber) !important;
+}
+
+/* BBS Marquee Ticker */
+.retro-marquee-wrap {
+  background-color: var(--dos-bg) !important;
+  color: var(--dos-amber) !important;
+  border-top: 1px dashed var(--dos-border-hi) !important;
+  border-bottom: 1px dashed var(--dos-border-hi) !important;
+  overflow: hidden;
+  white-space: nowrap;
+  padding: 4px 0;
+}
+
+.retro-marquee-track {
+  display: inline-block;
+  padding-left: 100%;
+  animation: pykids-marquee 28s linear infinite;
+}
+
+@keyframes pykids-marquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-100%);
+  }
+}
+
+/* Blinking Terminal Cursor */
+@keyframes retro-blink {
+  0%, 49% {
+    opacity: 1;
+  }
+  50%, 100% {
+    opacity: 0;
+  }
+}
+
+.retro-blink {
+  animation: retro-blink 1s steps(1) infinite;
+}
+
+/* Digital Counter Digits */
+.retro-counter-digit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 24px;
+  background-color: var(--dos-bg) !important;
+  color: var(--dos-amber) !important;
+  font-weight: 900;
+  font-size: 15px;
+  border: 1px solid var(--dos-border-hi) !important;
+}
+
+/* Classic DOS Top Menu Bar */
+.retro-menubar {
+  background-color: var(--dos-menubar-bg) !important;
+  color: var(--dos-menubar-fg) !important;
+  border-bottom: 1px solid var(--dos-border) !important;
+  padding: 2px 6px;
+  font-size: 12px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  user-select: none;
+}
+
+.retro-menu-item {
+  padding: 2px 8px;
+  color: var(--dos-menubar-fg) !important;
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.retro-menu-item:hover {
+  background-color: var(--dos-bg) !important;
+  color: var(--dos-amber) !important;
+}
+
+/* Statusbar Cell */
+.retro-status-cell {
+  border: 1px solid var(--dos-border) !important;
+  padding: 1px 8px;
+  background-color: var(--dos-bg) !important;
+  color: var(--dos-text) !important;
+}
+
+/* Terminal Scrollbar */
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--dos-bg);
+  border-left: 1px solid var(--dos-border);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--dos-border);
+  border: 1px solid var(--dos-bg);
+}
+
+/* Tablet Touch Helper Toolbar */
+.touch-key-btn {
+  min-width: 40px;
+  min-height: 38px;
+  padding: 4px 10px;
+  font-size: 14px;
+  font-weight: 700;
+  background-color: var(--dos-navy) !important;
+  color: var(--dos-amber) !important;
+  border: 1px solid var(--dos-cyan) !important;
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+  flex-shrink: 0;
+}
+
+.touch-key-btn:active {
+  background-color: var(--dos-cyan) !important;
+  color: #0b0e0c !important;
+}
+
+/* Soft Vintage Turbo Pascal Slate-Blue CodeMirror Theme */
+.cm-editor {
+  background-color: var(--dos-navy) !important;
+  color: #e6e2c8 !important;
+}
+
+.cm-gutters {
+  background-color: var(--dos-navy-dark) !important;
+  color: var(--dos-cyan) !important;
+  border-right: 1px solid var(--dos-cyan) !important;
+}
+
+.cm-activeLine {
+  background-color: rgba(255, 255, 255, 0.05) !important;
+}
+
+.cm-activeLineGutter {
+  background-color: var(--dos-teal) !important;
+  color: #ffffff !important;
+  font-weight: bold !important;
+}

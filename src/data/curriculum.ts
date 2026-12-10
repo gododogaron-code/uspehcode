@@ -1,0 +1,128 @@
+import { CodingTask, LearningModule, ModuleExam, QuizQuestion, TaskCategory } from '../types';
+import { module1 } from './modules/module1';
+import { module2 } from './modules/module2';
+import { module3 } from './modules/module3';
+import { module4 } from './modules/module4';
+import { module5 } from './modules/module5';
+import { module6 } from './modules/module6';
+import { module7 } from './modules/module7';
+import { module8 } from './modules/module8';
+import { module9 } from './modules/module9';
+import { exam1, extra1Quizzes, extra1Tasks } from './modules/extra1';
+import { exam2, extra2Quizzes, extra2Tasks } from './modules/extra2';
+import { exam3, extra3Quizzes, extra3Tasks } from './modules/extra3';
+import { exam4, extra4Quizzes, extra4Tasks } from './modules/extra4';
+import { exam5, extra5Quizzes, extra5Tasks } from './modules/extra5';
+import { exam6, extra6Quizzes, extra6Tasks } from './modules/extra6';
+import { exam7, extra7Quizzes, extra7Tasks } from './modules/extra7';
+import { exam8, extra8Quizzes, extra8Tasks } from './modules/extra8';
+import { pro3Quizzes, pro3Tasks } from './modules/pro3';
+import { pro4Quizzes, pro4Tasks } from './modules/pro4';
+import { pro5Quizzes, pro5Tasks } from './modules/pro5';
+import { pro6Quizzes, pro6Tasks } from './modules/pro6';
+import { pro7Quizzes, pro7Tasks } from './modules/pro7';
+import { pro8Quizzes, pro8Tasks } from './modules/pro8';
+import { storyIoTasksByModule } from './modules/storyIoTasks';
+import { EXAM_EXPANSIONS } from './modules/expandedExams';
+import { EXTRA_IO_TESTS } from './modules/extraIoTests';
+
+function enrichTasks(tasks: CodingTask[]): CodingTask[] {
+  return tasks.map((t) => {
+    const extra = EXTRA_IO_TESTS[t.id];
+    if (!extra || !t.testCases) return t;
+    return { ...t, testCases: [...t.testCases, ...extra] };
+  });
+}
+
+function buildExam(base: ModuleExam, modId: string): ModuleExam {
+  const exp = EXAM_EXPANSIONS[modId];
+  if (!exp) return base;
+  return {
+    ...base,
+    durationMinutes: exp.durationMinutes,
+    xpReward: exp.xpReward,
+    description: `${base.description} (${base.questions.length + exp.extraQuestions.length} вопросов + ${base.tasks.length + exp.extraTasks.length} задачи на ${exp.durationMinutes} минут!)`,
+    questions: [...base.questions, ...exp.extraQuestions],
+    tasks: [...base.tasks, ...exp.extraTasks],
+  };
+}
+
+const RAW_CURRICULUM: LearningModule[] = [
+  {
+    ...module1,
+    quizzes: [...module1.quizzes, ...extra1Quizzes],
+    tasks: [...module1.tasks, ...extra1Tasks],
+    exam: buildExam(exam1, 'm1'),
+  },
+  {
+    ...module2,
+    quizzes: [...module2.quizzes, ...extra2Quizzes],
+    tasks: [...module2.tasks, ...extra2Tasks, ...(storyIoTasksByModule.m2 || [])],
+    exam: buildExam(exam2, 'm2'),
+  },
+  {
+    ...module3,
+    quizzes: [...module3.quizzes, ...extra3Quizzes, ...pro3Quizzes],
+    tasks: [...module3.tasks, ...extra3Tasks, ...pro3Tasks, ...(storyIoTasksByModule.m3 || [])],
+    exam: buildExam(exam3, 'm3'),
+  },
+  {
+    ...module4,
+    quizzes: [...module4.quizzes, ...extra4Quizzes, ...pro4Quizzes],
+    tasks: [...module4.tasks, ...extra4Tasks, ...pro4Tasks, ...(storyIoTasksByModule.m4 || [])],
+    exam: buildExam(exam4, 'm4'),
+  },
+  {
+    ...module5,
+    quizzes: [...module5.quizzes, ...extra5Quizzes, ...pro5Quizzes],
+    tasks: [...module5.tasks, ...extra5Tasks, ...pro5Tasks, ...(storyIoTasksByModule.m5 || [])],
+    exam: buildExam(exam5, 'm5'),
+  },
+  {
+    ...module6,
+    quizzes: [...module6.quizzes, ...extra6Quizzes, ...pro6Quizzes],
+    tasks: [...module6.tasks, ...extra6Tasks, ...pro6Tasks, ...(storyIoTasksByModule.m6 || [])],
+    exam: buildExam(exam6, 'm6'),
+  },
+  {
+    ...module7,
+    quizzes: [...module7.quizzes, ...extra7Quizzes, ...pro7Quizzes],
+    tasks: [...module7.tasks, ...extra7Tasks, ...pro7Tasks, ...(storyIoTasksByModule.m7 || [])],
+    exam: buildExam(exam7, 'm7'),
+  },
+  {
+    ...module8,
+    quizzes: [...module8.quizzes, ...extra8Quizzes, ...pro8Quizzes],
+    tasks: [...module8.tasks, ...extra8Tasks, ...pro8Tasks, ...(storyIoTasksByModule.m8 || [])],
+    exam: buildExam(exam8, 'm8'),
+  },
+  module9,
+];
+
+export const CURRICULUM: LearningModule[] = RAW_CURRICULUM.map((m) => ({
+  ...m,
+  tasks: enrichTasks(m.tasks),
+  exam: { ...m.exam, tasks: enrichTasks(m.exam.tasks) },
+}));
+
+export const ALL_TASKS: CodingTask[] = CURRICULUM.flatMap((m) => m.tasks);
+export const ALL_QUIZZES: QuizQuestion[] = CURRICULUM.flatMap((m) => m.quizzes);
+export const ALL_THEORY_IDS: string[] = CURRICULUM.flatMap((m) => m.theory.map((t) => t.id));
+export const ALL_EXAMS: ModuleExam[] = CURRICULUM.map((m) => m.exam);
+
+export const CATEGORY_META: Record<TaskCategory, { label: string; color: string; icon: string }> = {
+  math: { label: 'Математика', color: '#4EC9B0', icon: '🧮' },
+  strings: { label: 'Строки и текст', color: '#CE9178', icon: '📝' },
+  logic: { label: 'Логика', color: '#C586C0', icon: '🧠' },
+  art: { label: 'ASCII-арт', color: '#DCDCAA', icon: '🎨' },
+  games: { label: 'Игры и квесты', color: '#9CDCFE', icon: '🎮' },
+};
+
+export const DAILY_TIPS: string[] = [
+  'Совет: Настоящий программист не боится ошибок — ошибки подсказывают, что улучшить!',
+  'Лайфхак для планшета: Используй кнопки [Tab], [()], [""] и [:] над редактором, чтобы писать код в 2 раза быстрее!',
+  'Особые задачи со звёздочкой ★ дают до +120 XP и открывают редкие олимпиадные бейджи!',
+  'В задачах с input() твоя программа проверяется сразу на 3 разных входных данных!',
+  'Помни: "=" кладёт значение в переменную, а "==" проверяет, равны ли два значения.',
+  'Нумерация в списках Python всегда начинается с нуля: первый элемент — это список[0]!',
+];
