@@ -168,7 +168,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         <div className="retro-titlebar retro-titlebar-purple">
           <div className="flex items-center gap-2">
             <Shield size={16} />
-            <span>USPEHCODE ADMIN PANEL — КАБИНЕТ ПРЕПОДАВАТЕЛЯ ЦЕНТРА «УСПЕХ»</span>
+            <span>USPEHCODE ADMIN PANEL — КАБИНЕТ ПРЕПОДАВАТЕЛЯ</span>
           </div>
           <div className="flex items-center gap-2">
             <span className="font-code text-xs">

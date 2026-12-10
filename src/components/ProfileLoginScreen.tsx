@@ -60,7 +60,7 @@ export const ProfileLoginScreen: React.FC<ProfileLoginScreenProps> = ({
           USPEHCODE
         </h1>
         <p className="text-xs font-bold text-dim mt-1.5">
-          Образовательный центр «Успех» • Python
+          Python-платформа
         </p>
       </div>
 
@@ -150,7 +150,7 @@ export const ProfileLoginScreen: React.FC<ProfileLoginScreenProps> = ({
               </button>
 
               <div className="retro-inset p-2.5 text-[11px] text-dim text-center">
-                Аккаунты учеников создаёт преподаватель образовательного центра «Успех».
+                Аккаунты учеников создаёт преподаватель.
                 Если у тебя ещё нет логина или ты забыл PIN — обратись к учителю!
               </div>
             </form>
@@ -180,7 +180,7 @@ export const ProfileLoginScreen: React.FC<ProfileLoginScreenProps> = ({
       </div>
 
       <div className="mt-4 text-center text-xs text-dim font-bold max-w-xl">
-        UspehCode • Образовательный центр «Успех» • Все аккаунты защищены и хранятся в базе данных
+        UspehCode • Все аккаунты защищены и хранятся в базе данных
       </div>
     </div>
   );

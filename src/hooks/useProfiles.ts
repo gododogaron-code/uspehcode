@@ -202,7 +202,7 @@ export function useProfiles() {
             id: `welcome-${Date.now()}`,
             timestamp: new Date().toISOString(),
             type: 'admin',
-            title: 'Аккаунт создан преподавателем центра «Успех»!',
+            title: 'Аккаунт создан преподавателем!',
             xpGained: 0,
           },
         ],

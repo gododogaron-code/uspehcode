@@ -85,7 +85,7 @@ export const TopBar: React.FC<TopBarProps> = ({
           <div>
             <div className="font-pixel text-xs text-[#000080] leading-tight">UspehCode</div>
             <div className="text-[10px] font-code text-[#404040] font-bold hidden sm:block">
-              Центр «Успех»
+              Python 3.12
             </div>
           </div>
         </button>
