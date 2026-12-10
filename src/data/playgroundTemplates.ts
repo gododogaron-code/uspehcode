@@ -111,4 +111,66 @@ print("Обычный текст:", message)
 print("Секретный шифр:", secret)
 `,
   },
+  {
+    id: 'ascii-maze',
+    title: 'Лабиринт 1989 (Псевдографика)',
+    category: 'Игры 80-х',
+    description: 'Настоящая ретро-игра без модулей: собирай $ и доберись до выхода E (w/a/s/d)',
+    code: `# ЛАБИРИНТ 1989 — игра с псевдографикой (без модулей!)
+# @ - ты, # - стена, $ - монета, E - выход
+grid = [
+    list("#########"),
+    list("#@..#..$#"),
+    list("#.#.#.#.#"),
+    list("#.$...#.#"),
+    list("###.###.#"),
+    list("#$....#E#"),
+    list("#########"),
+]
+
+px, py = 1, 1
+coins = 0
+steps = 0
+
+while True:
+    print(f"=== МОНЕТЫ: {coins}/3 | ХОДЫ: {steps} ===")
+    for row in grid:
+        print("".join(row))
+    move = input("Ход (w/a/s/d, q-выход): ").strip().lower()
+    if move == "q":
+        print("Игра завершена!")
+        break
+
+    nx, ny = px, py
+    if move == "w": ny -= 1
+    elif move == "s": ny += 1
+    elif move == "a": nx -= 1
+    elif move == "d": nx += 1
+    else:
+        print("Используй клавиши w, a, s, d!")
+        continue
+
+    cell = grid[ny][nx]
+    if cell == "#":
+        print("Бум! Там стена!")
+        continue
+
+    if cell == "$":
+        coins += 1
+        print("Нашёл монету! +1 $")
+
+    if cell == "E":
+        if coins == 3:
+            print(f"ПОБЕДА! Ты прошёл лабиринт за {steps + 1} ходов!")
+            break
+        else:
+            print(f"Выход закрыт! Собери все 3 монеты (сейчас {coins}/3).")
+            continue
+
+    grid[py][px] = "."
+    px, py = nx, ny
+    grid[py][px] = "@"
+    steps += 1
+`,
+  },
 ];
