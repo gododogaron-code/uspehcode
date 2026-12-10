@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import { getRankForXp } from '../data/achievements';
+import { RetroAvatar } from './RetroAvatar';
 import { ALL_QUIZZES, ALL_TASKS, ALL_THEORY_IDS, CURRICULUM, DAILY_TIPS } from '../data/curriculum';
 import { AppRoute, StudentProfile } from '../types';
 import { BookOpen, CheckSquare, Code2, Terminal } from 'lucide-react';
@@ -37,8 +38,8 @@ export const HomeView: React.FC<HomeViewProps> = ({ profile, onNavigate }) => {
 
         <div className="p-4 flex flex-col lg:flex-row gap-4 items-start lg:items-center justify-between">
           <div className="flex items-center gap-3.5">
-            <div className="w-16 h-16 retro-inset flex items-center justify-center text-4xl shrink-0">
-              {profile.avatar}
+            <div className="w-16 h-16 retro-inset flex items-center justify-center shrink-0">
+              <RetroAvatar avatar={profile.avatar} size={48} />
             </div>
             <div>
               <h1 className="text-lg sm:text-xl font-bold text-black">

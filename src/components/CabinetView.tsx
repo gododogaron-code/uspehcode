@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { ACHIEVEMENTS, AVATARS, getRankForXp } from '../data/achievements';
+import { RetroAvatar } from './RetroAvatar';
 import { ALL_QUIZZES, ALL_TASKS, ALL_THEORY_IDS, CATEGORY_META, CURRICULUM } from '../data/curriculum';
 import { AppRoute, StudentProfile } from '../types';
 import { Edit3, Flame, LogOut, Save, Trophy } from 'lucide-react';
@@ -54,24 +55,25 @@ export const CabinetView: React.FC<CabinetViewProps> = ({
 
         <div className="p-4 flex flex-col lg:flex-row gap-4 justify-between items-start lg:items-center">
           <div className="flex items-center gap-4 w-full lg:w-auto">
-            <div className="w-20 h-20 retro-inset flex items-center justify-center text-5xl shrink-0">
-              {profile.avatar}
+            <div className="w-20 h-20 retro-inset flex items-center justify-center shrink-0">
+              <RetroAvatar avatar={editing ? editAvatar : profile.avatar} size={60} />
             </div>
             <div className="flex-1 min-w-0">
               {editing ? (
                 <div className="space-y-2">
-                  <div className="text-xs font-bold text-accent-cyan">Выбери новый аватар:</div>
+                  <div className="text-xs font-bold text-accent-cyan">Выбери ретро-аватар 80–90-х:</div>
                   <div className="flex flex-wrap gap-1.5">
                     {AVATARS.map((a) => (
                       <button
                         key={a.id}
                         type="button"
-                        onClick={() => setEditAvatar(a.emoji)}
-                        className={`w-9 h-9 border text-xl cursor-pointer ${
-                          editAvatar === a.emoji ? 'retro-btn-primary' : 'retro-inset'
+                        title={a.label}
+                        onClick={() => setEditAvatar(a.id)}
+                        className={`w-10 h-10 border flex items-center justify-center cursor-pointer ${
+                          editAvatar === a.id ? 'retro-btn-primary' : 'retro-inset'
                         }`}
                       >
-                        {a.emoji}
+                        <RetroAvatar avatar={a.id} size={28} title={a.label} />
                       </button>
                     ))}
                   </div>

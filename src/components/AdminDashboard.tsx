@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { ACHIEVEMENTS, AVATARS, getRankForXp } from '../data/achievements';
+import { RetroAvatar } from './RetroAvatar';
 import { ALL_EXAMS, ALL_QUIZZES, ALL_TASKS, CURRICULUM } from '../data/curriculum';
 import { isCloudEnabled } from '../services/storageService';
 import { StudentProfile } from '../types';
@@ -276,17 +277,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
             <div className="sm:col-span-3">
               <label className="block text-[11px] font-bold uppercase text-dim mb-1">Аватар:</label>
-              <div className="flex gap-1 overflow-x-auto">
+              <div className="flex gap-1 overflow-x-auto pb-1">
                 {AVATARS.map((a) => (
                   <button
                     key={a.id}
                     type="button"
-                    onClick={() => setCreateAvatar(a.emoji)}
-                    className={`w-8 h-8 border text-base shrink-0 cursor-pointer ${
-                      createAvatar === a.emoji ? 'retro-btn-primary' : 'retro-inset'
+                    title={a.label}
+                    onClick={() => setCreateAvatar(a.id)}
+                    className={`w-9 h-9 border flex items-center justify-center shrink-0 cursor-pointer ${
+                      createAvatar === a.id ? 'retro-btn-primary' : 'retro-inset'
                     }`}
                   >
-                    {a.emoji}
+                    <RetroAvatar avatar={a.id} size={24} title={a.label} />
                   </button>
                 ))}
               </div>
@@ -373,7 +375,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       }`}
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
-                        <span className="text-2xl shrink-0">{st.avatar}</span>
+                        <div className="w-10 h-10 retro-inset flex items-center justify-center shrink-0">
+                          <RetroAvatar avatar={st.avatar} size={28} />
+                        </div>
                         <div className="min-w-0">
                           <div className="font-bold text-sm truncate">{st.name}</div>
                           <div className="text-[11px] text-dim font-code">
@@ -403,8 +407,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               {/* Student Profile & Admin Actions */}
               <div className="retro-window">
                 <div className="retro-titlebar retro-titlebar-teal">
-                  <span>
-                    Карточка ученика: {selected.avatar} {selected.name}
+                  <span className="inline-flex items-center gap-2">
+                    <RetroAvatar avatar={selected.avatar} size={18} />
+                    <span>Карточка ученика: {selected.name}</span>
                   </span>
                   <span className="font-code text-xs">PIN: {selected.pin || 'нет'}</span>
                 </div>

@@ -1,5 +1,6 @@
 import React from 'react';
 import { getRankForXp } from '../data/achievements';
+import { RetroAvatar } from './RetroAvatar';
 import { AppRoute, StudentProfile } from '../types';
 import { BookOpen, CheckSquare, Code2, Home, Terminal, User } from 'lucide-react';
 
@@ -118,7 +119,7 @@ export const TopBar: React.FC<TopBarProps> = ({
           className="retro-inset px-2.5 py-1 flex items-center gap-2 cursor-pointer min-h-[38px]"
           title="Открыть Личный кабинет"
         >
-          <span className="text-lg leading-none">{profile.avatar}</span>
+          <RetroAvatar avatar={profile.avatar} size={22} />
           <div className="text-left leading-tight hidden md:block">
             <div className="text-xs font-bold text-black max-w-[110px] truncate">{profile.name}</div>
             <div className="text-[10px] text-[#000080] font-code font-bold">

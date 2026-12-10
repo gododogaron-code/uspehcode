@@ -36,7 +36,7 @@ export function normalizeProfile(raw: Partial<StudentProfile>): StudentProfile {
   return {
     id: raw.id || `user_${Date.now()}`,
     name: raw.name || 'Ученик',
-    avatar: raw.avatar || '🤖',
+    avatar: raw.avatar || 'invader',
     pin: raw.pin || undefined,
     createdAt: raw.createdAt || new Date().toISOString(),
     lastActiveDate: raw.lastActiveDate || today,

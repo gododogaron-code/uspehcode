@@ -41,14 +41,18 @@ export function getRankForXp(xp: number): { current: RankDef; next: RankDef | nu
 }
 
 export const AVATARS = [
-  { id: 'robot', emoji: '🤖', label: 'Робот' },
-  { id: 'cat', emoji: '🐱', label: 'КиберКот' },
-  { id: 'astronaut', emoji: '👩‍🚀', label: 'Космонавт' },
-  { id: 'dino', emoji: '🦖', label: 'Динозавр' },
-  { id: 'fox', emoji: '🦊', label: 'Лисичка' },
-  { id: 'wizard', emoji: '🧙', label: 'Волшебник' },
-  { id: 'alien', emoji: '👾', label: 'Пиксель' },
-  { id: 'rocket', emoji: '🚀', label: 'Ракета' },
+  { id: 'invader', emoji: 'invader', label: 'Пришелец-80' },
+  { id: 'pacman', emoji: 'pacman', label: 'Пакман' },
+  { id: 'floppy', emoji: 'floppy', label: 'Дискета 3.5"' },
+  { id: 'crt', emoji: 'crt', label: 'Монитор DOS' },
+  { id: 'robot', emoji: 'robot', label: 'Киборг-88' },
+  { id: 'cat', emoji: 'cat', label: '8-бит Кот' },
+  { id: 'rocket', emoji: 'rocket', label: 'Космолёт' },
+  { id: 'wizard', emoji: 'wizard', label: 'Маг 90-х' },
+  { id: 'dino', emoji: 'dino', label: 'Рекс-90' },
+  { id: 'gamepad', emoji: 'gamepad', label: 'Джойстик' },
+  { id: 'ghost', emoji: 'ghost', label: 'Призрак' },
+  { id: 'cassette', emoji: 'cassette', label: 'Кассета' },
 ];
 
 function isModuleTasksDone(p: StudentProfile, modules: LearningModule[], modId: string): boolean {
