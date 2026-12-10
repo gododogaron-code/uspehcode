@@ -463,7 +463,7 @@ export const ExamView: React.FC<ExamViewProps> = ({
                       key={optIdx}
                       type="button"
                       onClick={() => setAnswers((prev) => ({ ...prev, [q.id]: optIdx }))}
-                      className={`retro-btn justify-start text-left min-h-[42px] ${
+                      className={`retro-btn !normal-case justify-start text-left min-h-[42px] ${
                         chosen ? 'retro-btn-primary' : ''
                       }`}
                     >

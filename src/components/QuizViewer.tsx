@@ -82,7 +82,7 @@ export const QuizViewer: React.FC<QuizViewerProps> = ({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {q.options.map((opt, optIdx) => {
-                  let btnClass = 'retro-btn justify-start text-left min-h-[46px] !px-3 !py-2.5';
+                  let btnClass = 'retro-btn !normal-case justify-start text-left min-h-[46px] !px-3 !py-2.5';
                   if (answered) {
                     if (optIdx === q.correctIndex) {
                       btnClass += ' retro-btn-success';
