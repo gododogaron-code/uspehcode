@@ -4,7 +4,11 @@ import { StudentProfile } from '../types';
 const PROFILES_KEY = 'pykids98_profiles_v1';
 const TABLE_NAME = 'student_profiles';
 
-const FIREBASE_DB_URL = ((import.meta.env.VITE_FIREBASE_DB_URL as string | undefined) || '').replace(/\/+$/, '');
+const DEFAULT_FIREBASE_DB_URL = 'https://uspeh-51063-default-rtdb.europe-west1.firebasedatabase.app';
+const FIREBASE_DB_URL = (
+  (import.meta.env.VITE_FIREBASE_DB_URL as string | undefined) ||
+  DEFAULT_FIREBASE_DB_URL
+).replace(/\/+$/, '');
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
 
