@@ -3,6 +3,7 @@ import { PLAYGROUND_TEMPLATES } from '../data/playgroundTemplates';
 import { pyodideService, RunResult } from '../services/pyodideService';
 import { CodeEditor } from './CodeEditor';
 import { RetroIcon } from './RetroIcon';
+import { playError, playRun } from '../services/retroSound';
 import { CornerDownLeft, Play, Terminal, Trash2 } from 'lucide-react';
 
 interface PlaygroundViewProps {
@@ -31,6 +32,7 @@ export const PlaygroundView: React.FC<PlaygroundViewProps> = ({
   const executeInteractive = async (inputs: string[]) => {
     setIsRunning(true);
     const res = await pyodideService.runInteractive(code, inputs);
+    if (res.error) playError();
     setResult(res);
     setIsRunning(false);
     if (res.waitingForInput) {
@@ -39,6 +41,7 @@ export const PlaygroundView: React.FC<PlaygroundViewProps> = ({
   };
 
   const handleRun = async () => {
+    playRun();
     onCodeRun();
     setCollectedInputs([]);
     setCurrentInput('');

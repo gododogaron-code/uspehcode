@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { getRankForXp } from '../data/achievements';
 import { RetroAvatar } from './RetroAvatar';
 import { RetroIcon } from './RetroIcon';
+import { isSoundEnabled, playClick, setSoundEnabled } from '../services/retroSound';
 import { AppRoute, StudentProfile } from '../types';
 
 interface TopBarProps {
@@ -20,6 +21,14 @@ export const TopBar: React.FC<TopBarProps> = ({
   onNavigate,
 }) => {
   const rank = getRankForXp(profile.xp).current;
+  const [soundOn, setSoundOn] = useState<boolean>(() => isSoundEnabled());
+
+  const handleToggleSound = () => {
+    const next = !soundOn;
+    setSoundEnabled(next);
+    setSoundOn(next);
+    if (next) playClick();
+  };
 
   const navItems: { id: AppRoute['page']; label: string; icon: React.ReactNode; route: AppRoute }[] = [
     { id: 'home', label: 'Модули', icon: <RetroIcon icon="computer" size={16} />, route: { page: 'home' } },
@@ -40,7 +49,18 @@ export const TopBar: React.FC<TopBarProps> = ({
         <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={onToggleTheme}
+            onClick={handleToggleSound}
+            className="retro-btn !py-0.5 !px-2 text-[11px]"
+            title="Включить или выключить ретро-звуки 80-х"
+          >
+            <span>{soundOn ? '♪ ЗВУК' : '♪ ТИХО'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              playClick();
+              onToggleTheme();
+            }}
             className="retro-btn !py-0.5 !px-2 text-[11px]"
             title="Переключить тёмную и светлую тему"
           >

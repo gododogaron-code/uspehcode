@@ -12,6 +12,7 @@ import { TopBar } from './components/TopBar';
 import { CURRICULUM } from './data/curriculum';
 import { useProfiles } from './hooks/useProfiles';
 import { pyodideService, PyodideStatus } from './services/pyodideService';
+import { playAchievement, playClick } from './services/retroSound';
 import { AppRoute } from './types';
 
 export const App: React.FC = () => {
@@ -78,6 +79,12 @@ export const App: React.FC = () => {
   const toggleTheme = () => setTheme((t) => (t === 'dark' ? 'light' : 'dark'));
 
   useEffect(() => {
+    if (recentBanner) {
+      playAchievement();
+    }
+  }, [recentBanner]);
+
+  useEffect(() => {
     const unsub = pyodideService.subscribe(setPyStatus);
     return unsub;
   }, []);
@@ -91,6 +98,7 @@ export const App: React.FC = () => {
   }, [activeProfile, pyStatus]);
 
   const handleNavigate = (next: AppRoute) => {
+    playClick();
     setRoute(next);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };

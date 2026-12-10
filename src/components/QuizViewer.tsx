@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { CATEGORY_META } from '../data/curriculum';
 import { QuizQuestion } from '../types';
 import { RetroIcon } from './RetroIcon';
+import { playError, playSuccess } from '../services/retroSound';
 import { CheckCircle2, RotateCcw, XCircle } from 'lucide-react';
 
 interface QuizViewerProps {
@@ -21,8 +22,11 @@ export const QuizViewer: React.FC<QuizViewerProps> = ({
 
   const handleChoose = (q: QuizQuestion, optIndex: number) => {
     if (selectedMap[q.id] !== undefined) return;
+    const ok = optIndex === q.correctIndex;
+    if (ok) playSuccess();
+    else playError();
     setSelectedMap((prev) => ({ ...prev, [q.id]: optIndex }));
-    onAnswer(q.id, optIndex === q.correctIndex, q.xp, q.question);
+    onAnswer(q.id, ok, q.xp, q.question);
   };
 
   const handleRetry = (qId: string) => {

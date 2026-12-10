@@ -4,6 +4,7 @@ import { CheckResult, pyodideService, RunResult } from '../services/pyodideServi
 import { CodingTask } from '../types';
 import { CodeEditor } from './CodeEditor';
 import { RetroIcon } from './RetroIcon';
+import { playError, playRun, playSuccess } from '../services/retroSound';
 import { RetroModal } from './RetroModal';
 import { CheckCircle2, Eye, HelpCircle, Play, RotateCcw, Send, Terminal } from 'lucide-react';
 
@@ -54,15 +55,18 @@ export const TaskWorkspace: React.FC<TaskWorkspaceProps> = ({
   };
 
   const handleRun = async () => {
+    playRun();
     setIsBusy(true);
     setCheckResult(null);
     onCodeRun();
     const res = await pyodideService.runCode(code, customStdin);
+    if (res.error) playError();
     setRunResult(res);
     setIsBusy(false);
   };
 
   const handleCheck = async () => {
+    playRun();
     setIsBusy(true);
     setRunResult(null);
     onCodeRun();
@@ -70,7 +74,10 @@ export const TaskWorkspace: React.FC<TaskWorkspaceProps> = ({
     setCheckResult(res);
     setIsBusy(false);
     if (res.passed) {
+      playSuccess();
       onTaskSolved(task.id, task.title, task.xp);
+    } else {
+      playError();
     }
   };
 
