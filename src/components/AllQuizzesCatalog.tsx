@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { ALL_QUIZZES, CURRICULUM } from '../data/curriculum';
 import { StudentProfile } from '../types';
 import { QuizViewer } from './QuizViewer';
+import { RetroIcon } from './RetroIcon';
 
 interface AllQuizzesCatalogProps {
   profile: StudentProfile;
@@ -20,7 +21,7 @@ export const AllQuizzesCatalog: React.FC<AllQuizzesCatalogProps> = ({ profile, o
     <div className="space-y-4">
       <div className="retro-window">
         <div className="retro-titlebar retro-titlebar-purple">
-          <span>📝 Банк всех тестов по Python ({ALL_QUIZZES.length} вопросов)</span>
+          <span className="inline-flex items-center gap-2"><RetroIcon icon="pencil" size={16} /> Банк всех тестов по Python ({ALL_QUIZZES.length} вопросов)</span>
         </div>
         <div className="p-3 flex flex-wrap gap-1.5">
           <button
@@ -39,7 +40,7 @@ export const AllQuizzesCatalog: React.FC<AllQuizzesCatalogProps> = ({ profile, o
                 moduleFilter === m.id ? 'retro-btn-primary' : ''
               }`}
             >
-              {m.icon} Модуль {m.number}
+              <RetroIcon icon={m.icon} size={15} /> Модуль {m.number}
             </button>
           ))}
         </div>

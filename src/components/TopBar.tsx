@@ -1,8 +1,8 @@
 import React from 'react';
 import { getRankForXp } from '../data/achievements';
 import { RetroAvatar } from './RetroAvatar';
+import { RetroIcon } from './RetroIcon';
 import { AppRoute, StudentProfile } from '../types';
-import { BookOpen, CheckSquare, Code2, Home, Terminal, User } from 'lucide-react';
 
 interface TopBarProps {
   route: AppRoute;
@@ -22,11 +22,11 @@ export const TopBar: React.FC<TopBarProps> = ({
   const rank = getRankForXp(profile.xp).current;
 
   const navItems: { id: AppRoute['page']; label: string; icon: React.ReactNode; route: AppRoute }[] = [
-    { id: 'home', label: 'Модули', icon: <Home size={14} />, route: { page: 'home' } },
-    { id: 'all-quizzes', label: 'Тесты', icon: <CheckSquare size={14} />, route: { page: 'all-quizzes' } },
-    { id: 'all-tasks', label: 'Задачи', icon: <Code2 size={14} />, route: { page: 'all-tasks' } },
-    { id: 'playground', label: 'Компилятор', icon: <Terminal size={14} />, route: { page: 'playground' } },
-    { id: 'cabinet', label: 'Кабинет', icon: <User size={14} />, route: { page: 'cabinet' } },
+    { id: 'home', label: 'Модули', icon: <RetroIcon icon="computer" size={16} />, route: { page: 'home' } },
+    { id: 'all-quizzes', label: 'Тесты', icon: <RetroIcon icon="pencil" size={16} />, route: { page: 'all-quizzes' } },
+    { id: 'all-tasks', label: 'Задачи', icon: <RetroIcon icon="bolt" size={16} />, route: { page: 'all-tasks' } },
+    { id: 'playground', label: 'Компилятор', icon: <RetroIcon icon="flask" size={16} />, route: { page: 'playground' } },
+    { id: 'cabinet', label: 'Кабинет', icon: <RetroIcon icon="user" size={16} />, route: { page: 'cabinet' } },
   ];
 
   return (
@@ -44,7 +44,8 @@ export const TopBar: React.FC<TopBarProps> = ({
             className="retro-btn !py-0.5 !px-2 text-[11px]"
             title="Переключить тёмную и светлую тему"
           >
-            {theme === 'dark' ? '☀ СВЕТЛАЯ' : '☾ ТЁМНАЯ'}
+            <RetroIcon icon={theme === 'dark' ? 'sun' : 'moon'} size={14} />
+            <span>{theme === 'dark' ? 'СВЕТЛАЯ' : 'ТЁМНАЯ'}</span>
           </button>
           <span className="retro-blink text-[#7EC285]">█</span>
         </div>
@@ -80,8 +81,8 @@ export const TopBar: React.FC<TopBarProps> = ({
           onClick={() => onNavigate({ page: 'home' })}
           className="flex items-center gap-2 cursor-pointer bg-transparent border-0 text-left px-1"
         >
-          <span className="w-8 h-8 bg-[#000080] text-[#FFFF00] border-2 border-t-white border-l-white border-r-black border-b-black flex items-center justify-center text-base">
-            🐍
+          <span className="w-8 h-8 bg-[#000080] text-[#FFFF00] border-2 border-t-white border-l-white border-r-black border-b-black flex items-center justify-center">
+            <RetroIcon icon="snake" size={22} />
           </span>
           <div>
             <div className="font-pixel text-xs text-[#000080] leading-tight">UspehCode</div>
@@ -126,7 +127,7 @@ export const TopBar: React.FC<TopBarProps> = ({
               Ур.{rank.level} • {profile.xp} XP
             </div>
           </div>
-          <BookOpen size={13} className="text-[#000080] md:hidden" />
+          <RetroIcon icon="book" size={14} className="md:hidden" />
         </button>
       </div>
     </header>

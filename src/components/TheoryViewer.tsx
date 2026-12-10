@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { pyodideService, RunResult } from '../services/pyodideService';
 import { TheorySection } from '../types';
+import { RetroIcon } from './RetroIcon';
 import { CheckCircle2, Lightbulb, Play } from 'lucide-react';
 
 interface TheoryViewerProps {
@@ -96,8 +97,8 @@ export const TheoryViewer: React.FC<TheoryViewerProps> = ({
               {/* Cheat Sheet Table */}
               {sec.cheatSheet && sec.cheatSheet.length > 0 && (
                 <div className="retro-inset p-3 bg-[#FFFFEE]">
-                  <div className="text-xs font-bold text-[#800000] mb-2 uppercase">
-                    📌 Шпаргалка программиста:
+                  <div className="text-xs font-bold text-[#800000] mb-2 uppercase flex items-center gap-1.5">
+                    <RetroIcon icon="pin" size={14} /> Шпаргалка программиста:
                   </div>
                   <div className="overflow-x-auto">
                     <table className="w-full text-left border-collapse text-xs sm:text-sm">
@@ -119,8 +120,8 @@ export const TheoryViewer: React.FC<TheoryViewerProps> = ({
               {/* Live Runnable Example */}
               <div className="border-2 border-[#808080] bg-white">
                 <div className="bg-[#D4D0C8] px-3 py-2 flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#808080]">
-                  <span className="text-xs font-bold text-[#000080]">
-                    ⚡ Пример кода: {sec.example.title}
+                  <span className="text-xs font-bold text-[#000080] inline-flex items-center gap-1.5">
+                    <RetroIcon icon="bolt" size={14} /> Пример кода: {sec.example.title}
                   </span>
                   <button
                     type="button"
@@ -136,8 +137,8 @@ export const TheoryViewer: React.FC<TheoryViewerProps> = ({
                   {sec.example.code}
                 </pre>
                 {sec.example.explanation && (
-                  <div className="px-3 py-2 bg-[#EFEFEF] border-t border-[#808080] text-xs text-[#404040]">
-                    💬 {sec.example.explanation}
+                  <div className="px-3 py-2 bg-[#EFEFEF] border-t border-[#808080] text-xs text-[#404040] flex items-center gap-1.5">
+                    <RetroIcon icon="chat" size={14} /> {sec.example.explanation}
                   </div>
                 )}
                 {runRes && (

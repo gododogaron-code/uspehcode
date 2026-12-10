@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { ACHIEVEMENTS, AVATARS, getRankForXp } from '../data/achievements';
 import { RetroAvatar } from './RetroAvatar';
+import { RetroIcon } from './RetroIcon';
 import { ALL_EXAMS, ALL_QUIZZES, ALL_TASKS, CURRICULUM } from '../data/curriculum';
 import { isCloudEnabled } from '../services/storageService';
 import { StudentProfile } from '../types';
@@ -270,7 +271,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   onClick={() => setCreatePin(String(Math.floor(1000 + Math.random() * 9000)))}
                   className="retro-btn !px-2 text-xs shrink-0"
                 >
-                  🎲
+                  <RetroIcon icon="dice" size={16} />
                 </button>
               </div>
             </div>
@@ -548,7 +549,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               {/* Exam Results Table + Review & Retake Controls */}
               <div className="retro-window">
                 <div className="retro-titlebar">
-                  <span>⏱ Результаты контрольных работ ({Object.keys(selected.examResults || {}).length} / {ALL_EXAMS.length})</span>
+                  <span className="inline-flex items-center gap-2"><RetroIcon icon="clock" size={15} /> Результаты контрольных работ ({Object.keys(selected.examResults || {}).length} / {ALL_EXAMS.length})</span>
                 </div>
                 <div className="p-3 space-y-3 overflow-x-auto">
                   <table className="w-full text-left text-xs border-collapse">
@@ -641,8 +642,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       return (
                         <div className="retro-inset p-3 space-y-3">
                           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--dos-border)] pb-2">
-                            <div className="font-bold text-xs text-accent-cyan uppercase">
-                              🔍 Подробный разбор: {mod.exam.title} ({selected.name})
+                            <div className="font-bold text-xs text-accent-cyan uppercase flex items-center gap-1.5">
+                              <RetroIcon icon="search" size={14} /> Подробный разбор: {mod.exam.title} ({selected.name})
                             </div>
                             <button
                               type="button"
@@ -751,7 +752,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       if (!def) return null;
                       return (
                         <span key={aid} className="retro-tag">
-                          {def.icon} {def.title}
+                          <RetroIcon icon={def.icon} size={14} /> {def.title}
                         </span>
                       );
                     })
@@ -762,7 +763,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               {/* Activity Log */}
               <div className="retro-window">
                 <div className="retro-titlebar retro-titlebar-inactive">
-                  <span>📜 Последние действия ученика</span>
+                  <span className="inline-flex items-center gap-2"><RetroIcon icon="book" size={15} /> Последние действия ученика</span>
                 </div>
                 <div className="p-3 max-h-56 overflow-y-auto space-y-1">
                   {selected.activityLog.slice(0, 20).map((log) => (

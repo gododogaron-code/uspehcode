@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { AppRoute, ExamAttemptRecord, LearningModule, StudentProfile } from '../types';
 import { ExamView } from './ExamView';
 import { QuizViewer } from './QuizViewer';
+import { RetroIcon } from './RetroIcon';
 import { TaskWorkspace } from './TaskWorkspace';
 import { TheoryViewer } from './TheoryViewer';
 import { ArrowLeft, CheckCircle2 } from 'lucide-react';
@@ -69,7 +70,7 @@ export const ModuleView: React.FC<ModuleViewProps> = ({
       <div className="retro-window">
         <div className="retro-titlebar">
           <div className="flex items-center gap-2 min-w-0">
-            <span>{module.icon}</span>
+            <RetroIcon icon={module.icon} size={18} />
             <span className="truncate">
               Модуль {module.number}: {module.title}
             </span>
@@ -88,30 +89,30 @@ export const ModuleView: React.FC<ModuleViewProps> = ({
             <button
               type="button"
               onClick={() => setTab('theory')}
-              className={`retro-tab min-h-[40px] ${tab === 'theory' ? 'retro-tab-active' : ''}`}
+              className={`retro-tab min-h-[40px] inline-flex items-center gap-1.5 ${tab === 'theory' ? 'retro-tab-active' : ''}`}
             >
-              📖 Теория ({tDone}/{module.theory.length})
+              <RetroIcon icon="book" size={14} /> Теория ({tDone}/{module.theory.length})
             </button>
             <button
               type="button"
               onClick={() => setTab('quizzes')}
-              className={`retro-tab min-h-[40px] ${tab === 'quizzes' ? 'retro-tab-active' : ''}`}
+              className={`retro-tab min-h-[40px] inline-flex items-center gap-1.5 ${tab === 'quizzes' ? 'retro-tab-active' : ''}`}
             >
-              📝 Тесты ({qDone}/{module.quizzes.length})
+              <RetroIcon icon="pencil" size={14} /> Тесты ({qDone}/{module.quizzes.length})
             </button>
             <button
               type="button"
               onClick={() => setTab('tasks')}
-              className={`retro-tab min-h-[40px] ${tab === 'tasks' ? 'retro-tab-active' : ''}`}
+              className={`retro-tab min-h-[40px] inline-flex items-center gap-1.5 ${tab === 'tasks' ? 'retro-tab-active' : ''}`}
             >
-              💻 Задачи ({kDone}/{module.tasks.length})
+              <RetroIcon icon="computer" size={14} /> Задачи ({kDone}/{module.tasks.length})
             </button>
             <button
               type="button"
               onClick={() => setTab('exam')}
-              className={`retro-tab min-h-[40px] ${tab === 'exam' ? 'retro-tab-active' : ''}`}
+              className={`retro-tab min-h-[40px] inline-flex items-center gap-1.5 ${tab === 'exam' ? 'retro-tab-active' : ''}`}
             >
-              ⏱ Контрольная {bestExam ? `(Оц. ${bestExam.grade})` : `(${module.exam.durationMinutes}м)`}
+              <RetroIcon icon="clock" size={14} /> Контрольная {bestExam ? `(Оц. ${bestExam.grade})` : `(${module.exam.durationMinutes}м)`}
             </button>
           </div>
         </div>

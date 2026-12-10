@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { CheckResult, pyodideService } from '../services/pyodideService';
 import { ExamAttemptRecord, ExamTaskSubmission, ModuleExam } from '../types';
 import { CodeEditor } from './CodeEditor';
+import { RetroIcon } from './RetroIcon';
 import { RetroModal } from './RetroModal';
 import { AlertTriangle, CheckCircle2, Clock, Lock, Play, Send, ShieldCheck, XCircle } from 'lucide-react';
 
@@ -188,10 +189,10 @@ export const ExamView: React.FC<ExamViewProps> = ({
       <div className="retro-window">
         <div className="retro-titlebar retro-titlebar-purple">
           <div className="flex items-center gap-2">
-            <ShieldCheck size={16} />
+            <RetroIcon icon="clock" size={16} />
             <span>{exam.title}</span>
           </div>
-          <span className="font-code text-xs">⏱ {exam.durationMinutes} МИН</span>
+          <span className="font-code text-xs">{exam.durationMinutes} МИН</span>
         </div>
 
         <div className="p-5 space-y-4">
@@ -200,8 +201,8 @@ export const ExamView: React.FC<ExamViewProps> = ({
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="retro-inset p-3">
               <div className="text-xs font-bold uppercase text-dim">Отведённое время</div>
-              <div className="font-code text-xl font-bold mt-1 text-accent-amber">
-                ⏱ {exam.durationMinutes} минут
+              <div className="font-code text-xl font-bold mt-1 text-accent-amber flex items-center gap-1.5">
+                <RetroIcon icon="clock" size={18} /> {exam.durationMinutes} минут
               </div>
             </div>
             <div className="retro-inset p-3">
@@ -219,7 +220,7 @@ export const ExamView: React.FC<ExamViewProps> = ({
           </div>
 
           <div className="retro-inset p-3 text-xs space-y-1">
-            <div className="font-bold uppercase text-accent-amber">📌 Правила контрольной:</div>
+            <div className="font-bold uppercase text-accent-amber flex items-center gap-1.5"><RetroIcon icon="pin" size={14} /> Правила контрольной:</div>
             <div>1. На контрольную даётся **только одна попытка**! Повторно сдать можно только с разрешения учителя.</div>
             <div>2. После старта запустится таймер обратного отсчёта. Подсказки отключены.</div>
             <div>3. После сдачи ты и учитель сможете увидеть подробный разбор всех правильных и неправильных ответов.</div>
@@ -258,13 +259,13 @@ export const ExamView: React.FC<ExamViewProps> = ({
       <div className="space-y-4">
         <div className="retro-window">
           <div className="retro-titlebar retro-titlebar-teal">
-            <span>🎓 Итоги и разбор контрольной: {moduleTitle}</span>
+            <span className="inline-flex items-center gap-2"><RetroIcon icon="grad" size={16} /> Итоги и разбор контрольной: {moduleTitle}</span>
             <span className="font-code text-xs">ОЦЕНКА: {shownAttempt.grade}</span>
           </div>
           <div className="p-5 space-y-4">
             {shownAttempt.timedOut && (
-              <div className="p-3 border border-[var(--dos-red)] text-xs font-bold text-accent-red">
-                ⏰ Время вышло — контрольная работа была автоматически отправлена на проверку.
+              <div className="p-3 border border-[var(--dos-red)] text-xs font-bold text-accent-red flex items-center gap-2">
+                <RetroIcon icon="clock" size={15} /> Время вышло — контрольная работа была автоматически отправлена на проверку.
               </div>
             )}
 
@@ -345,7 +346,7 @@ export const ExamView: React.FC<ExamViewProps> = ({
                             <strong className="text-accent-green">{q.options[q.correctIndex]}</strong>
                           </div>
                         )}
-                        <div className="text-dim">💬 {q.explanation}</div>
+                        <div className="text-dim flex items-center gap-1.5"><RetroIcon icon="chat" size={13} /> {q.explanation}</div>
                       </div>
                     </div>
                   </div>
@@ -498,7 +499,7 @@ export const ExamView: React.FC<ExamViewProps> = ({
                     </span>
                     {task.testMode === 'io' && (
                       <span className="retro-tag text-[10px] text-accent-green">
-                        ⌨ input() • {task.testCases?.length || 6} тестов
+                        <RetroIcon icon="pencil" size={12} /> input() • {task.testCases?.length || 6} тестов
                       </span>
                     )}
                   </div>
@@ -513,8 +514,8 @@ export const ExamView: React.FC<ExamViewProps> = ({
 
                 {task.sampleInput !== undefined && (
                   <div>
-                    <div className="text-[11px] uppercase font-bold text-accent-amber mb-1">
-                      📥 Пример входных данных (для input()):
+                    <div className="text-[11px] uppercase font-bold text-accent-amber mb-1 flex items-center gap-1.5">
+                      <RetroIcon icon="inbox" size={13} /> Пример входных данных (для input()):
                     </div>
                     <pre className="retro-inset p-2 font-code text-xs whitespace-pre-wrap m-0">
                       {task.sampleInput}
@@ -540,8 +541,8 @@ export const ExamView: React.FC<ExamViewProps> = ({
                 {task.sampleInput !== undefined && (
                   <div className="space-y-1">
                     <div className="flex items-center justify-between text-[11px] font-bold">
-                      <span className="text-accent-amber uppercase">
-                        📥 Свои входные данные для пробного запуска:
+                      <span className="text-accent-amber uppercase inline-flex items-center gap-1.5">
+                        <RetroIcon icon="inbox" size={13} /> Свои входные данные для пробного запуска:
                       </span>
                       <button
                         type="button"

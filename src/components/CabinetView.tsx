@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ACHIEVEMENTS, AVATARS, getRankForXp } from '../data/achievements';
 import { RetroAvatar } from './RetroAvatar';
+import { RetroIcon } from './RetroIcon';
 import { ALL_QUIZZES, ALL_TASKS, ALL_THEORY_IDS, CATEGORY_META, CURRICULUM } from '../data/curriculum';
 import { AppRoute, StudentProfile } from '../types';
 import { Edit3, Flame, LogOut, Save, Trophy } from 'lucide-react';
@@ -44,7 +45,7 @@ export const CabinetView: React.FC<CabinetViewProps> = ({
       <div className="retro-window">
         <div className="retro-titlebar retro-titlebar-purple">
           <div className="flex items-center gap-2">
-            <span>👤</span>
+            <RetroIcon icon="user" size={16} />
             <span>Личный кабинет программиста — {profile.name}</span>
           </div>
           <div className="flex items-center gap-1">
@@ -91,10 +92,10 @@ export const CabinetView: React.FC<CabinetViewProps> = ({
                   <div className="flex flex-wrap items-center gap-2">
                     <h2 className="text-xl font-bold text-black">{profile.name}</h2>
                     <span className="retro-tag text-[#000080]">
-                      {rank.icon} Уровень {rank.level}: {rank.title}
+                      <RetroIcon icon={rank.icon} size={14} /> Уровень {rank.level}: {rank.title}
                     </span>
                     <span className="retro-tag text-[#AA0000]">
-                      <Flame size={12} /> Серия: {profile.streakDays} дн.
+                      <RetroIcon icon="fire" size={13} /> Серия: {profile.streakDays} дн.
                     </span>
                   </div>
 
@@ -140,8 +141,10 @@ export const CabinetView: React.FC<CabinetViewProps> = ({
           <div className="text-[11px] text-accent-cyan font-bold mt-1">
             ★ Со звёздочкой: {starredSolved}/{totalStarred}
           </div>
-          <div className="text-[10px] text-dim mt-0.5">
-            🧮 Матем: {mathSolved}/{totalMath} • 🎨 Без: {nonMathSolved}/{totalNonMath}
+          <div className="text-[10px] text-dim mt-0.5 flex items-center gap-1.5 flex-wrap">
+            <span className="inline-flex items-center gap-1"><RetroIcon icon="abacus" size={12} /> Матем: {mathSolved}/{totalMath}</span>
+            <span>•</span>
+            <span className="inline-flex items-center gap-1"><RetroIcon icon="palette" size={12} /> Без: {nonMathSolved}/{totalNonMath}</span>
           </div>
         </div>
 
@@ -177,7 +180,7 @@ export const CabinetView: React.FC<CabinetViewProps> = ({
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className="retro-window">
           <div className="retro-titlebar">
-            <span>📊 Статистика по всем {CURRICULUM.length} модулям</span>
+            <span className="inline-flex items-center gap-2"><RetroIcon icon="chart" size={16} /> Статистика по всем {CURRICULUM.length} модулям</span>
           </div>
           <div className="p-3 space-y-2.5">
             {CURRICULUM.map((m) => {
@@ -194,8 +197,8 @@ export const CabinetView: React.FC<CabinetViewProps> = ({
                   className="retro-inset p-2.5 cursor-pointer hover:bg-[#FFFFEE]"
                 >
                   <div className="flex items-center justify-between gap-2 text-xs mb-1">
-                    <span className="font-bold text-black truncate">
-                      {m.icon} {m.number}. {m.title}
+                    <span className="font-bold text-black truncate inline-flex items-center gap-1.5">
+                      <RetroIcon icon={m.icon} size={15} /> {m.number}. {m.title}
                     </span>
                     <span className="font-code text-[#008000] font-bold shrink-0">{pct}%</span>
                   </div>
@@ -222,7 +225,7 @@ export const CabinetView: React.FC<CabinetViewProps> = ({
         <div className="space-y-4">
           <div className="retro-window">
             <div className="retro-titlebar retro-titlebar-teal">
-              <span>🎯 Статистика по темам задач</span>
+              <span className="inline-flex items-center gap-2"><RetroIcon icon="target" size={16} /> Статистика по темам задач</span>
             </div>
             <div className="p-3 space-y-2">
               {(['math', 'strings', 'logic', 'games', 'art'] as const).map((cat) => {
@@ -232,8 +235,8 @@ export const CabinetView: React.FC<CabinetViewProps> = ({
                 const meta = CATEGORY_META[cat];
                 return (
                   <div key={cat} className="flex items-center gap-3 text-xs">
-                    <span className="w-36 shrink-0 font-bold text-[#000080]">
-                      {meta.icon} {meta.label}
+                    <span className="w-36 shrink-0 font-bold text-[#000080] inline-flex items-center gap-1.5">
+                      <RetroIcon icon={meta.icon} size={15} /> {meta.label}
                     </span>
                     <div className="retro-progress-track flex-1 !h-3.5">
                       <div className="retro-progress-fill" style={{ width: `${pct}%` }} />
@@ -249,7 +252,7 @@ export const CabinetView: React.FC<CabinetViewProps> = ({
 
           <div className="retro-window">
             <div className="retro-titlebar retro-titlebar-inactive">
-              <span>📜 Журнал последних событий</span>
+              <span className="inline-flex items-center gap-2"><RetroIcon icon="book" size={16} /> Журнал последних событий</span>
             </div>
             <div className="p-3 max-h-64 overflow-y-auto space-y-1.5">
               {profile.activityLog.length === 0 ? (
@@ -276,7 +279,7 @@ export const CabinetView: React.FC<CabinetViewProps> = ({
       <div className="retro-window">
         <div className="retro-titlebar">
           <div className="flex items-center gap-2">
-            <Trophy size={15} />
+            <RetroIcon icon="trophy" size={16} />
             <span>Коллекция достижений ({profile.unlockedAchievements.length} / {ACHIEVEMENTS.length})</span>
           </div>
         </div>
@@ -290,7 +293,7 @@ export const CabinetView: React.FC<CabinetViewProps> = ({
                   unlocked ? 'bg-[#FFFFEE]' : 'opacity-60 grayscale bg-[#E0E0E0]'
                 }`}
               >
-                <div className="text-2xl shrink-0">{ach.icon}</div>
+                <div className="shrink-0 mt-0.5"><RetroIcon icon={ach.icon} size={26} /></div>
                 <div className="min-w-0">
                   <div className="font-bold text-xs text-[#000080]">
                     {ach.title}

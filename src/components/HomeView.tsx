@@ -1,9 +1,9 @@
 import React, { useMemo } from 'react';
 import { getRankForXp } from '../data/achievements';
 import { RetroAvatar } from './RetroAvatar';
+import { RetroIcon } from './RetroIcon';
 import { ALL_QUIZZES, ALL_TASKS, ALL_THEORY_IDS, CURRICULUM, DAILY_TIPS } from '../data/curriculum';
 import { AppRoute, StudentProfile } from '../types';
-import { BookOpen, CheckSquare, Code2, Terminal } from 'lucide-react';
 
 interface HomeViewProps {
   profile: StudentProfile;
@@ -26,7 +26,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ profile, onNavigate }) => {
       <div className="retro-window">
         <div className="retro-titlebar">
           <div className="flex items-center gap-2">
-            <span>🖥️</span>
+            <RetroIcon icon="computer" size={18} />
             <span>UspehCode — Главная</span>
           </div>
           <div className="flex items-center gap-1">
@@ -45,8 +45,9 @@ export const HomeView: React.FC<HomeViewProps> = ({ profile, onNavigate }) => {
               <h1 className="text-lg sm:text-xl font-bold text-black">
                 Привет, <span className="text-[#000080] underline">{profile.name}</span>!
               </h1>
-              <div className="text-xs text-[#008000] font-bold mt-0.5">
-                {rankInfo.current.icon} {rankInfo.current.title} (Уровень {rankInfo.current.level})
+              <div className="text-xs text-[#008000] font-bold mt-0.5 flex items-center gap-1.5">
+                <RetroIcon icon={rankInfo.current.icon} size={16} />
+                <span>{rankInfo.current.title} (Уровень {rankInfo.current.level})</span>
               </div>
               <div className="mt-1.5 flex items-center gap-2">
                 <span className="text-[11px] font-code font-bold text-[#404040]">СЧЁТЧИК XP:</span>
@@ -78,14 +79,14 @@ export const HomeView: React.FC<HomeViewProps> = ({ profile, onNavigate }) => {
                 onClick={() => onNavigate({ page: 'playground' })}
                 className="retro-btn retro-btn-purple flex-1 min-h-[40px] text-xs"
               >
-                <Terminal size={14} /> Песочница
+                <RetroIcon icon="flask" size={15} /> Песочница
               </button>
               <button
                 type="button"
                 onClick={() => onNavigate({ page: 'cabinet' })}
                 className="retro-btn flex-1 min-h-[40px] text-xs"
               >
-                📊 Мой кабинет
+                <RetroIcon icon="chart" size={15} /> Мой кабинет
               </button>
             </div>
           </div>
@@ -101,7 +102,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ profile, onNavigate }) => {
               {profile.completedTheoryIds.length}/{ALL_THEORY_IDS.length}
             </div>
           </div>
-          <BookOpen className="text-[#000080] hidden sm:block" size={24} />
+          <RetroIcon icon="book" size={26} className="hidden sm:block" />
         </div>
         <div
           onClick={() => onNavigate({ page: 'all-quizzes' })}
@@ -113,7 +114,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ profile, onNavigate }) => {
               {profile.solvedQuizIds.length}/{ALL_QUIZZES.length}
             </div>
           </div>
-          <CheckSquare className="text-[#800080] hidden sm:block" size={24} />
+          <RetroIcon icon="pencil" size={26} className="hidden sm:block" />
         </div>
         <div
           onClick={() => onNavigate({ page: 'all-tasks' })}
@@ -125,7 +126,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ profile, onNavigate }) => {
               {profile.solvedTaskIds.length}/{ALL_TASKS.length}
             </div>
           </div>
-          <Code2 className="text-[#008000] hidden sm:block" size={24} />
+          <RetroIcon icon="computer" size={26} className="hidden sm:block" />
         </div>
       </div>
 
@@ -144,7 +145,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ profile, onNavigate }) => {
             <div key={mod.id} className="retro-window flex flex-col">
               <div className={`retro-titlebar ${isCompleted ? 'retro-titlebar-teal' : ''}`}>
                 <div className="flex items-center gap-2 min-w-0">
-                  <span className="text-base">{mod.icon}</span>
+                  <RetroIcon icon={mod.icon} size={18} />
                   <span className="truncate">
                     Модуль {mod.number}: {mod.title}
                   </span>
@@ -172,7 +173,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ profile, onNavigate }) => {
                     onClick={() => onNavigate({ page: 'module', moduleId: mod.id, tab: 'theory' })}
                     className="retro-btn min-h-[42px] !px-1.5 text-[11px] flex-col !gap-0.5"
                   >
-                    <span className="text-accent-cyan">📖 Теория</span>
+                    <span className="text-accent-cyan inline-flex items-center gap-1"><RetroIcon icon="book" size={14} /> Теория</span>
                     <span className="font-code text-[10px] text-dim">
                       {tDone}/{mod.theory.length}
                     </span>
@@ -182,7 +183,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ profile, onNavigate }) => {
                     onClick={() => onNavigate({ page: 'module', moduleId: mod.id, tab: 'quizzes' })}
                     className="retro-btn min-h-[42px] !px-1.5 text-[11px] flex-col !gap-0.5"
                   >
-                    <span className="text-accent-pink">📝 Тесты</span>
+                    <span className="text-accent-pink inline-flex items-center gap-1"><RetroIcon icon="pencil" size={14} /> Тесты</span>
                     <span className="font-code text-[10px] text-dim">
                       {qDone}/{mod.quizzes.length}
                     </span>
@@ -192,7 +193,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ profile, onNavigate }) => {
                     onClick={() => onNavigate({ page: 'module', moduleId: mod.id, tab: 'tasks' })}
                     className="retro-btn min-h-[42px] !px-1.5 text-[11px] flex-col !gap-0.5"
                   >
-                    <span className="text-accent-green">💻 Задачи</span>
+                    <span className="text-accent-green inline-flex items-center gap-1"><RetroIcon icon="computer" size={14} /> Задачи</span>
                     <span className="font-code text-[10px] text-dim">
                       {kDone}/{mod.tasks.length}
                     </span>
@@ -202,7 +203,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ profile, onNavigate }) => {
                     onClick={() => onNavigate({ page: 'module', moduleId: mod.id, tab: 'exam' })}
                     className="retro-btn min-h-[42px] !px-1.5 text-[11px] flex-col !gap-0.5"
                   >
-                    <span className="text-accent-amber">⏱ Контр.</span>
+                    <span className="text-accent-amber inline-flex items-center gap-1"><RetroIcon icon="clock" size={14} /> Контр.</span>
                     <span className="font-code text-[10px] text-dim">
                       {profile.examResults?.[mod.exam.id]
                         ? `Оц. ${profile.examResults[mod.exam.id].grade}`

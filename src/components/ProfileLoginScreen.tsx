@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { getAdminPassword, isCloudEnabled } from '../services/storageService';
+import { RetroIcon } from './RetroIcon';
 import { LogIn, Shield } from 'lucide-react';
 
 interface ProfileLoginScreenProps {
@@ -67,7 +68,7 @@ export const ProfileLoginScreen: React.FC<ProfileLoginScreenProps> = ({
       <div className="retro-window w-full max-w-xl">
         <div className="retro-titlebar">
           <div className="flex items-center gap-2 min-w-0">
-            <span>💾</span>
+            <RetroIcon icon="floppy" size={16} />
             <span className="truncate">Вход в систему UspehCode</span>
           </div>
           <div className="flex items-center gap-1.5 shrink-0">
@@ -76,7 +77,8 @@ export const ProfileLoginScreen: React.FC<ProfileLoginScreenProps> = ({
               onClick={onToggleTheme}
               className="retro-btn !py-0.5 !px-2 text-[11px]"
             >
-              {theme === 'dark' ? '☀ СВЕТЛАЯ' : '☾ ТЁМНАЯ'}
+              <RetroIcon icon={theme === 'dark' ? 'sun' : 'moon'} size={14} />
+              <span>{theme === 'dark' ? 'СВЕТЛАЯ' : 'ТЁМНАЯ'}</span>
             </button>
           </div>
         </div>
@@ -109,8 +111,9 @@ export const ProfileLoginScreen: React.FC<ProfileLoginScreenProps> = ({
           </div>
 
           {errorMsg && (
-            <div className="mb-4 p-3 border border-[var(--dos-red)] text-accent-red text-xs sm:text-sm font-bold">
-              ⚠️ {errorMsg}
+            <div className="mb-4 p-3 border border-[var(--dos-red)] text-accent-red text-xs sm:text-sm font-bold flex items-center gap-2">
+              <RetroIcon icon="warning" size={16} />
+              <span>{errorMsg}</span>
             </div>
           )}
 

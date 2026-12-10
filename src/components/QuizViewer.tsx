@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { CATEGORY_META } from '../data/curriculum';
 import { QuizQuestion } from '../types';
+import { RetroIcon } from './RetroIcon';
 import { CheckCircle2, RotateCcw, XCircle } from 'lucide-react';
 
 interface QuizViewerProps {
@@ -37,8 +38,8 @@ export const QuizViewer: React.FC<QuizViewerProps> = ({
   return (
     <div className="space-y-4">
       <div className="retro-window p-3 flex flex-wrap items-center justify-between gap-2">
-        <div className="text-sm font-bold text-black">
-          📝 Пройдено вопросов:{' '}
+        <div className="text-sm font-bold text-black inline-flex items-center gap-1.5">
+          <RetroIcon icon="pencil" size={16} /> Пройдено вопросов:{' '}
           <span className="text-[#008000] font-code">
             {solvedCount} / {quizzes.length}
           </span>
@@ -61,7 +62,7 @@ export const QuizViewer: React.FC<QuizViewerProps> = ({
               <div className="flex items-center gap-2 min-w-0">
                 <span className="font-code text-[#FFFF00]">Вопрос #{idx + 1}</span>
                 <span className="retro-tag text-[10px]">
-                  {catMeta.icon} {catMeta.label}
+                  <RetroIcon icon={catMeta.icon} size={13} /> {catMeta.label}
                 </span>
               </div>
               {alreadySolved && (
@@ -154,7 +155,7 @@ export const QuizViewer: React.FC<QuizViewerProps> = ({
             onClick={onGoToTasks}
             className="retro-btn retro-btn-success min-h-[44px] w-full sm:w-auto"
           >
-            Перейти к задачам модуля 💻
+            Перейти к задачам модуля <RetroIcon icon="computer" size={16} />
           </button>
         </div>
       )}

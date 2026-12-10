@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { ALL_TASKS, CATEGORY_META, CURRICULUM } from '../data/curriculum';
 import { AppRoute, StudentProfile, TaskCategory } from '../types';
+import { RetroIcon } from './RetroIcon';
 import { CheckCircle2, Filter } from 'lucide-react';
 
 interface AllTasksCatalogProps {
@@ -50,14 +51,14 @@ export const AllTasksCatalog: React.FC<AllTasksCatalogProps> = ({ profile, onNav
               onClick={() => setMathFilter('math')}
               className={`retro-btn min-h-[40px] text-xs ${mathFilter === 'math' ? 'retro-btn-primary' : ''}`}
             >
-              🧮 С математикой ({ALL_TASKS.filter((t) => t.isMath).length})
+              <RetroIcon icon="abacus" size={15} /> С математикой ({ALL_TASKS.filter((t) => t.isMath).length})
             </button>
             <button
               type="button"
               onClick={() => setMathFilter('non-math')}
               className={`retro-btn min-h-[40px] text-xs ${mathFilter === 'non-math' ? 'retro-btn-primary' : ''}`}
             >
-              🎨 Без математики ({ALL_TASKS.filter((t) => !t.isMath).length})
+              <RetroIcon icon="palette" size={15} /> Без математики ({ALL_TASKS.filter((t) => !t.isMath).length})
             </button>
             <button
               type="button"
@@ -98,7 +99,7 @@ export const AllTasksCatalog: React.FC<AllTasksCatalogProps> = ({ profile, onNav
                 onClick={() => setCatFilter(cat)}
                 className={`retro-btn !py-1 !px-2.5 text-xs ${catFilter === cat ? 'retro-btn-success' : ''}`}
               >
-                {CATEGORY_META[cat].icon} {CATEGORY_META[cat].label}
+                <RetroIcon icon={CATEGORY_META[cat].icon} size={14} /> {CATEGORY_META[cat].label}
               </button>
             ))}
           </div>
@@ -138,7 +139,7 @@ export const AllTasksCatalog: React.FC<AllTasksCatalogProps> = ({ profile, onNav
               <div className="flex flex-wrap items-center justify-between gap-1.5 pt-2 border-t border-[#808080]">
                 <div className="flex flex-wrap gap-1.5">
                   <span className="retro-tag text-[10px]">
-                    {catMeta.icon} {catMeta.label}
+                    <RetroIcon icon={catMeta.icon} size={13} /> {catMeta.label}
                   </span>
                   <span className="retro-tag text-[10px] text-[#000080]">
                     {task.isMath ? 'Математика' : 'Без математики'}

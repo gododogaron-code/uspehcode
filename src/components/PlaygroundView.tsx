@@ -2,6 +2,7 @@ import React, { useRef, useState } from 'react';
 import { PLAYGROUND_TEMPLATES } from '../data/playgroundTemplates';
 import { pyodideService, RunResult } from '../services/pyodideService';
 import { CodeEditor } from './CodeEditor';
+import { RetroIcon } from './RetroIcon';
 import { CornerDownLeft, Play, Terminal, Trash2 } from 'lucide-react';
 
 interface PlaygroundViewProps {
@@ -64,7 +65,7 @@ export const PlaygroundView: React.FC<PlaygroundViewProps> = ({
       {/* Templates Strip */}
       <div className="retro-window">
         <div className="retro-titlebar retro-titlebar-teal">
-          <span>🧪 Свободный компилятор Python 3.12 (Песочница) — пиши любые программы!</span>
+          <span className="inline-flex items-center gap-2"><RetroIcon icon="flask" size={16} /> Свободный компилятор Python 3.12 (Песочница) — пиши любые программы!</span>
         </div>
         <div className="p-3">
           <div className="text-xs font-bold text-accent-cyan uppercase mb-2">
@@ -136,9 +137,9 @@ export const PlaygroundView: React.FC<PlaygroundViewProps> = ({
             <div className="space-y-3">
               {result?.error && (
                 <div className="p-3 border border-[var(--dos-red)] space-y-1">
-                  <div className="font-bold text-accent-red text-sm">🐞 {result.error.title}</div>
+                  <div className="font-bold text-accent-red text-sm flex items-center gap-1.5"><RetroIcon icon="bug" size={15} /> {result.error.title}</div>
                   <div className="text-xs">{result.error.explanation}</div>
-                  <div className="text-xs text-accent-amber">💡 {result.error.hint}</div>
+                  <div className="text-xs text-accent-amber flex items-center gap-1.5"><RetroIcon icon="bulb" size={14} /> {result.error.hint}</div>
                 </div>
               )}
 

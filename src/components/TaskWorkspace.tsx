@@ -3,6 +3,7 @@ import { CATEGORY_META } from '../data/curriculum';
 import { CheckResult, pyodideService, RunResult } from '../services/pyodideService';
 import { CodingTask } from '../types';
 import { CodeEditor } from './CodeEditor';
+import { RetroIcon } from './RetroIcon';
 import { RetroModal } from './RetroModal';
 import { CheckCircle2, Eye, HelpCircle, Play, RotateCcw, Send, Terminal } from 'lucide-react';
 
@@ -99,14 +100,14 @@ export const TaskWorkspace: React.FC<TaskWorkspaceProps> = ({
           onClick={() => setMobilePane('desc')}
           className={`retro-btn flex-1 min-h-[44px] ${mobilePane === 'desc' ? 'retro-btn-primary' : ''}`}
         >
-          📋 Условие задачи
+          <RetroIcon icon="book" size={15} /> Условие задачи
         </button>
         <button
           type="button"
           onClick={() => setMobilePane('code')}
           className={`retro-btn flex-1 min-h-[44px] ${mobilePane === 'code' ? 'retro-btn-primary' : ''}`}
         >
-          💻 Редактор и Консоль
+          <RetroIcon icon="computer" size={15} /> Редактор и Консоль
         </button>
       </div>
 
@@ -120,7 +121,7 @@ export const TaskWorkspace: React.FC<TaskWorkspaceProps> = ({
         >
           <div className="retro-titlebar">
             <div className="flex items-center gap-2 min-w-0">
-              <span>📋</span>
+              <RetroIcon icon="book" size={16} />
               <span className="truncate">{task.title}</span>
             </div>
             {isSolved && (
@@ -140,16 +141,17 @@ export const TaskWorkspace: React.FC<TaskWorkspaceProps> = ({
               )}
               {task.testMode === 'io' && (
                 <span className="retro-tag text-accent-green">
-                  ⌨ input() • {task.testCases?.length || 6} тестов
+                  <RetroIcon icon="pencil" size={13} /> input() • {task.testCases?.length || 6} тестов
                 </span>
               )}
               <span className="retro-tag">
-                {catMeta.icon} {catMeta.label}
+                <RetroIcon icon={catMeta.icon} size={13} /> {catMeta.label}
               </span>
-              <span className="retro-tag">★ {diffLabel}</span>
+              <span className="retro-tag"><RetroIcon icon="star" size={12} /> {diffLabel}</span>
               <span className="retro-tag text-accent-pink">+{task.xp} XP</span>
               <span className="retro-tag text-accent-cyan">
-                {task.isMath ? '🧮 С математикой' : '🎨 Без математики'}
+                <RetroIcon icon={task.isMath ? 'abacus' : 'palette'} size={13} />
+                {task.isMath ? 'С математикой' : 'Без математики'}
               </span>
             </div>
 
@@ -161,8 +163,8 @@ export const TaskWorkspace: React.FC<TaskWorkspaceProps> = ({
             {/* Sample Input (for input() tasks) */}
             {task.sampleInput !== undefined && (
               <div>
-                <div className="text-xs font-bold uppercase text-accent-amber mb-1">
-                  📥 Пример входных данных (для input()):
+                <div className="text-xs font-bold uppercase text-accent-amber mb-1 flex items-center gap-1.5">
+                  <RetroIcon icon="inbox" size={14} /> Пример входных данных (для input()):
                 </div>
                 <pre className="retro-inset p-2.5 font-code text-xs sm:text-sm whitespace-pre-wrap m-0">
                   {task.sampleInput}
@@ -172,8 +174,9 @@ export const TaskWorkspace: React.FC<TaskWorkspaceProps> = ({
 
             {/* Expected Output */}
             <div>
-              <div className="text-xs font-bold uppercase text-[#000080] mb-1">
-                {task.sampleInput !== undefined ? '📤 Ожидаемый вывод для примера:' : 'Ожидаемый вывод в консоли:'}
+              <div className="text-xs font-bold uppercase text-[#000080] mb-1 flex items-center gap-1.5">
+                {task.sampleInput !== undefined && <RetroIcon icon="computer" size={14} />}
+                <span>{task.sampleInput !== undefined ? 'Ожидаемый вывод для примера:' : 'Ожидаемый вывод в консоли:'}</span>
               </div>
               <pre className="retro-dos p-3 font-code text-xs sm:text-sm text-[#00FF00] whitespace-pre-wrap m-0">
                 {task.expectedOutputExample}
@@ -275,8 +278,8 @@ export const TaskWorkspace: React.FC<TaskWorkspaceProps> = ({
             {showCustomInput ? (
               <div className="p-2.5 border-t border-[var(--dos-border)] space-y-1">
                 <div className="flex flex-wrap items-center justify-between gap-1 text-[11px] font-bold">
-                  <span className="text-accent-amber uppercase">
-                    📥 Свои входные данные для input() (меняй и проверяй кнопкой «Запустить»):
+                  <span className="text-accent-amber uppercase inline-flex items-center gap-1.5">
+                    <RetroIcon icon="inbox" size={14} /> Свои входные данные для input() (меняй и проверяй кнопкой «Запустить»):
                   </span>
                   {task.sampleInput !== undefined && (
                     <button
@@ -368,11 +371,15 @@ export const TaskWorkspace: React.FC<TaskWorkspaceProps> = ({
                   <div className="font-bold flex items-center gap-2">
                     {checkResult.passed ? (
                       <>
-                        <CheckCircle2 size={18} />
-                        <span>ЗАДАЧА РЕШЕНА! +{task.xp} XP 🎉</span>
+                        <RetroIcon icon="check" size={16} />
+                        <span>ЗАДАЧА РЕШЕНА! +{task.xp} XP</span>
+                        <RetroIcon icon="party" size={16} />
                       </>
                     ) : (
-                      <span>❌ Пока не засчитано</span>
+                      <>
+                        <RetroIcon icon="cross" size={16} />
+                        <span>Пока не засчитано</span>
+                      </>
                     )}
                   </div>
                   <div className="mt-1 whitespace-pre-wrap font-code text-xs">{checkResult.feedback}</div>
@@ -381,14 +388,14 @@ export const TaskWorkspace: React.FC<TaskWorkspaceProps> = ({
 
               {activeResult?.error && (
                 <div className="p-3 bg-[#330000] border-2 border-[#FF5555] space-y-1.5">
-                  <div className="font-bold text-[#FFFF00] text-sm">
-                    🐞 {activeResult.error.title}
+                  <div className="font-bold text-[#FFFF00] text-sm flex items-center gap-1.5">
+                    <RetroIcon icon="bug" size={15} /> {activeResult.error.title}
                   </div>
                   <div className="text-xs sm:text-sm text-[#FFCCCC]">
                     {activeResult.error.explanation}
                   </div>
-                  <div className="text-xs text-[#00FFFF]">
-                    💡 <strong>Как исправить:</strong> {activeResult.error.hint}
+                  <div className="text-xs text-[#00FFFF] flex items-center gap-1.5">
+                    <RetroIcon icon="bulb" size={14} /> <span><strong>Как исправить:</strong> {activeResult.error.hint}</span>
                   </div>
                   <details className="text-[11px] text-[#AAAAAA] pt-1">
                     <summary className="cursor-pointer">Показать техническую ошибку Python</summary>
