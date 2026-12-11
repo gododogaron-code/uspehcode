@@ -14,6 +14,7 @@ import { useProfiles } from './hooks/useProfiles';
 import { pyodideService, PyodideStatus } from './services/pyodideService';
 import { playAchievement, playClick } from './services/retroSound';
 import { AppRoute } from './types';
+import { COPYRIGHT_NOTICE, isAuthorizedHost, OFFICIAL_SITE_URL } from './utils/licenseGuard';
 
 export const App: React.FC = () => {
   const {
@@ -102,6 +103,35 @@ export const App: React.FC = () => {
     setRoute(next);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
+
+  if (!isAuthorizedHost()) {
+    return (
+      <div className="min-h-screen flex items-center justify-center p-4 bg-black text-[#33FF33]">
+        <div className="retro-window max-w-md w-full">
+          <div className="retro-titlebar">
+            <span>USPEHCODE — ЗАЩИТА АВТОРСКИХ ПРАВ</span>
+          </div>
+          <div className="p-5 space-y-3 font-code text-xs sm:text-sm">
+            <div className="font-pixel text-xs text-accent-red">ДОСТУП ОГРАНИЧЕН</div>
+            <p>
+              Эта копия платформы <strong>UspehCode</strong> запущена на неавторизованном домене.
+            </p>
+            <p className="text-dim">{COPYRIGHT_NOTICE}</p>
+            <p className="text-dim">
+              Официальный адрес платформы:{' '}
+              <a
+                href={OFFICIAL_SITE_URL}
+                className="underline text-accent-cyan"
+                rel="noreferrer"
+              >
+                {OFFICIAL_SITE_URL}
+              </a>
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   if (isAdminMode) {
     return (

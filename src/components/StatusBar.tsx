@@ -39,6 +39,9 @@ export const StatusBar: React.FC<StatusBarProps> = ({ pyStatus, profile }) => {
           <span className="retro-status-cell hidden sm:inline text-[#800080]">
             XP: {profile.xp}
           </span>
+          <span className="retro-status-cell hidden md:inline text-[#404040]">
+            © 2026 UspehCode
+          </span>
         </div>
       </div>
     </footer>
