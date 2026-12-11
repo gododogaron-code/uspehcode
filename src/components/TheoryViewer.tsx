@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { pyodideService, RunResult } from '../services/pyodideService';
 import { TheorySection } from '../types';
 import { RetroIcon } from './RetroIcon';
+import { TkinterWindowPreview } from './TkinterWindowPreview';
+import { TurtleCanvasPreview } from './TurtleCanvasPreview';
 import { CheckCircle2, Lightbulb, Play } from 'lucide-react';
 
 interface TheoryViewerProps {
@@ -142,13 +144,25 @@ export const TheoryViewer: React.FC<TheoryViewerProps> = ({
                   </div>
                 )}
                 {runRes && (
-                  <div className="p-3 retro-dos">
-                    <div className="text-[11px] font-code text-[#FFFF00] mb-1">
-                      C:\PYKIDS&gt; python example.py ({runRes.durationMs} ms)
-                    </div>
-                    <pre className="font-code text-xs sm:text-sm text-[#00FF00] whitespace-pre-wrap m-0">
-                      {runRes.stdout || '(пусто)'}
-                    </pre>
+                  <div className="space-y-2 p-2.5 bg-black/20">
+                    {runRes.turtleState && (
+                      <TurtleCanvasPreview initialState={runRes.turtleState} interactive />
+                    )}
+                    {runRes.tkinterState && (
+                      <TkinterWindowPreview initialState={runRes.tkinterState} interactive />
+                    )}
+                    {(!runRes.turtleState && !runRes.tkinterState) || runRes.stdout || runRes.error ? (
+                      <div className="p-3 retro-dos">
+                        <div className="text-[11px] font-code text-[#FFFF00] mb-1">
+                          C:\USPEHCODE&gt; python example.py ({runRes.durationMs} ms)
+                        </div>
+                        <pre className="font-code text-xs sm:text-sm text-[#00FF00] whitespace-pre-wrap m-0">
+                          {runRes.error
+                            ? `${runRes.error.title}: ${runRes.error.explanation}`
+                            : runRes.stdout || '(выполнено успешно)'}
+                        </pre>
+                      </div>
+                    ) : null}
                   </div>
                 )}
               </div>

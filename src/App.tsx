@@ -37,6 +37,7 @@ export const App: React.FC = () => {
     saveCode,
     updateProfileMeta,
     adminResetPin,
+    adminSetCourse,
     adminAddBonusXp,
     adminGrantExamRetake,
     importProfileJson,
@@ -139,8 +140,9 @@ export const App: React.FC = () => {
         profiles={profiles}
         syncStatus={syncStatus}
         onRefresh={refreshFromCloud}
-        onCreateStudent={(name, avatar, pin) => createProfile(name, avatar, pin, false)}
+        onCreateStudent={(name, avatar, pin, courseId) => createProfile(name, avatar, pin, false, courseId)}
         onResetPin={adminResetPin}
+        onSetCourse={adminSetCourse}
         onAddBonusXp={adminAddBonusXp}
         onGrantExamRetake={adminGrantExamRetake}
         onDeleteStudent={deleteProfile}

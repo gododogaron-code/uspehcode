@@ -3,6 +3,8 @@ import { PLAYGROUND_TEMPLATES } from '../data/playgroundTemplates';
 import { pyodideService, RunResult } from '../services/pyodideService';
 import { CodeEditor } from './CodeEditor';
 import { RetroIcon } from './RetroIcon';
+import { TkinterWindowPreview } from './TkinterWindowPreview';
+import { TurtleCanvasPreview } from './TurtleCanvasPreview';
 import { playError, playRun } from '../services/retroSound';
 import { CornerDownLeft, Play, Terminal, Trash2 } from 'lucide-react';
 
@@ -127,16 +129,24 @@ export const PlaygroundView: React.FC<PlaygroundViewProps> = ({
           </div>
         </div>
 
-        <div className="lg:col-span-5 min-w-0 retro-window">
-          <div className="retro-titlebar retro-titlebar-inactive">
-            <div className="flex items-center gap-2 font-code text-xs">
-              <Terminal size={14} />
-              <span>Консоль ввода и вывода</span>
-            </div>
-            {result && <span className="font-code text-[11px]">{result.durationMs} мс</span>}
-          </div>
+        <div className="lg:col-span-5 min-w-0 space-y-3">
+          {result?.turtleState && (
+            <TurtleCanvasPreview initialState={result.turtleState} interactive />
+          )}
+          {result?.tkinterState && (
+            <TkinterWindowPreview initialState={result.tkinterState} interactive />
+          )}
 
-          <div className="p-3 retro-dos min-h-[320px] flex flex-col justify-between gap-3">
+          <div className="retro-window">
+            <div className="retro-titlebar retro-titlebar-inactive">
+              <div className="flex items-center gap-2 font-code text-xs">
+                <Terminal size={14} />
+                <span>Консоль ввода и вывода</span>
+              </div>
+              {result && <span className="font-code text-[11px]">{result.durationMs} мс</span>}
+            </div>
+
+            <div className="p-3 retro-dos min-h-[240px] flex flex-col justify-between gap-3">
             <div className="space-y-3">
               {result?.error && (
                 <div className="p-3 border border-[var(--dos-red)] space-y-1">
@@ -187,6 +197,7 @@ export const PlaygroundView: React.FC<PlaygroundViewProps> = ({
                 </form>
               )}
             </div>
+          </div>
           </div>
         </div>
       </div>

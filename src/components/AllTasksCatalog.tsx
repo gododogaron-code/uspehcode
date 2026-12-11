@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import { ALL_TASKS, CATEGORY_META, CURRICULUM } from '../data/curriculum';
-import { AppRoute, StudentProfile, TaskCategory } from '../types';
+import { ALL_TASKS, CATEGORY_META, COURSE_MAP, COURSES, CURRICULUM } from '../data/curriculum';
+import { AppRoute, CourseId, StudentProfile, TaskCategory } from '../types';
 import { RetroIcon } from './RetroIcon';
 import { CheckCircle2, Filter } from 'lucide-react';
 
@@ -10,12 +10,19 @@ interface AllTasksCatalogProps {
 }
 
 export const AllTasksCatalog: React.FC<AllTasksCatalogProps> = ({ profile, onNavigate }) => {
+  const [courseFilter, setCourseFilter] = useState<'all' | CourseId>(profile.courseId ?? 'all');
   const [mathFilter, setMathFilter] = useState<'all' | 'math' | 'non-math' | 'starred'>('all');
   const [catFilter, setCatFilter] = useState<'all' | TaskCategory>('all');
   const [statusFilter, setStatusFilter] = useState<'all' | 'todo' | 'done'>('all');
 
+  const courseModuleIds = useMemo(() => {
+    if (courseFilter === 'all') return null;
+    return new Set(CURRICULUM.filter((m) => m.courseId === courseFilter).map((m) => m.id));
+  }, [courseFilter]);
+
   const filtered = useMemo(() => {
     return ALL_TASKS.filter((t) => {
+      if (courseModuleIds && !courseModuleIds.has(t.moduleId)) return false;
       if (mathFilter === 'math' && !t.isMath) return false;
       if (mathFilter === 'non-math' && t.isMath) return false;
       if (mathFilter === 'starred' && !t.isStarred) return false;
@@ -25,7 +32,7 @@ export const AllTasksCatalog: React.FC<AllTasksCatalogProps> = ({ profile, onNav
       if (statusFilter === 'todo' && done) return false;
       return true;
     });
-  }, [mathFilter, catFilter, statusFilter, profile.solvedTaskIds]);
+  }, [courseModuleIds, mathFilter, catFilter, statusFilter, profile.solvedTaskIds]);
 
   return (
     <div className="space-y-4">
@@ -38,6 +45,30 @@ export const AllTasksCatalog: React.FC<AllTasksCatalogProps> = ({ profile, onNav
         </div>
 
         <div className="p-3.5 space-y-3">
+          {/* Course Filter */}
+          <div className="flex flex-wrap gap-1.5 pb-2 border-b-2 border-[#808080]">
+            <button
+              type="button"
+              onClick={() => setCourseFilter('all')}
+              className={`retro-btn min-h-[38px] text-xs ${courseFilter === 'all' ? 'retro-btn-primary' : ''}`}
+            >
+              Все курсы ({ALL_TASKS.length})
+            </button>
+            {COURSES.map((c) => {
+              const cnt = CURRICULUM.filter((m) => m.courseId === c.id).reduce((s, m) => s + m.tasks.length, 0);
+              return (
+                <button
+                  key={c.id}
+                  type="button"
+                  onClick={() => setCourseFilter(c.id)}
+                  className={`retro-btn min-h-[38px] text-xs ${courseFilter === c.id ? 'retro-btn-primary' : ''}`}
+                >
+                  <RetroIcon icon={c.icon} size={14} /> {c.shortTitle} ({cnt})
+                </button>
+              );
+            })}
+          </div>
+
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
@@ -146,7 +177,7 @@ export const AllTasksCatalog: React.FC<AllTasksCatalogProps> = ({ profile, onNav
                   </span>
                 </div>
                 <span className="text-[11px] font-bold text-[#404040]">
-                  Модуль {mod?.number} ▶
+                  {mod?.courseId ? `${COURSE_MAP[mod.courseId].shortTitle} • ` : ''}Модуль {mod?.number} ▶
                 </span>
               </div>
             </div>

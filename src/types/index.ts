@@ -1,4 +1,134 @@
+export type CourseId = 'zero' | 'pre-beginner' | 'beginner';
+
+export interface CourseDef {
+  id: CourseId;
+  title: string;
+  shortTitle: string;
+  badge: string;
+  subtitle: string;
+  description: string;
+  icon: string;
+  accentColor: string;
+}
+
 export type TaskCategory = 'math' | 'strings' | 'logic' | 'art' | 'games';
+
+export interface TurtleSegment {
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+  color: string;
+  width: number;
+}
+
+export interface TurtlePolygon {
+  points: [number, number][];
+  fillColor: string;
+}
+
+export interface TurtleDot {
+  x: number;
+  y: number;
+  size: number;
+  color: string;
+}
+
+export interface TurtleText {
+  x: number;
+  y: number;
+  text: string;
+  color: string;
+  align: string;
+  fontSize: number;
+}
+
+export interface TurtleStamp {
+  x: number;
+  y: number;
+  heading: number;
+  shape: string;
+  color: string;
+  sizeX: number;
+  sizeY: number;
+}
+
+export interface TurtleActor {
+  id: number;
+  x: number;
+  y: number;
+  heading: number;
+  shape: string;
+  penColor: string;
+  fillColor: string;
+  visible: boolean;
+  sizeX: number;
+  sizeY: number;
+}
+
+export interface TurtleState {
+  active: boolean;
+  width: number;
+  height: number;
+  bgColor: string;
+  title: string;
+  segments: TurtleSegment[];
+  polygons: TurtlePolygon[];
+  dots: TurtleDot[];
+  texts: TurtleText[];
+  stamps: TurtleStamp[];
+  turtles: TurtleActor[];
+  keyBindings: string[];
+}
+
+export interface TkCanvasItem {
+  id: number;
+  kind: 'rectangle' | 'oval' | 'line' | 'text' | 'polygon';
+  coords: number[];
+  fill?: string;
+  outline?: string;
+  width?: number;
+  text?: string;
+  font?: string;
+}
+
+export interface TkWidgetNode {
+  id: string;
+  kind: string;
+  parentId: string | null;
+  layout?: {
+    manager: 'pack' | 'grid' | 'place';
+    side?: string;
+    row?: number;
+    column?: number;
+    columnspan?: number;
+    padx?: number;
+    pady?: number;
+    x?: number;
+    y?: number;
+    fill?: string;
+    anchor?: string;
+  };
+  props: Record<string, unknown>;
+  hasCommand?: boolean;
+  canvasItems?: TkCanvasItem[];
+}
+
+export interface TkMessageBox {
+  kind: 'info' | 'warning' | 'error';
+  title: string;
+  message: string;
+}
+
+export interface TkinterState {
+  active: boolean;
+  title: string;
+  width: number;
+  height: number;
+  bg: string;
+  widgets: TkWidgetNode[];
+  messageBoxes: TkMessageBox[];
+}
 
 export interface TheoryExample {
   title: string;
@@ -48,6 +178,7 @@ export interface CodingTask {
   starterCode: string;
   hints: string[];
   testMode: 'stdout' | 'python' | 'io';
+  runtime?: 'console' | 'turtle' | 'tkinter';
   expectedStdout?: string;
   testCode?: string;
   testCases?: TaskTestCase[];
@@ -86,6 +217,7 @@ export interface ExamAttemptRecord {
 
 export interface LearningModule {
   id: string;
+  courseId?: CourseId;
   number: number;
   title: string;
   subtitle: string;
@@ -110,6 +242,7 @@ export interface StudentProfile {
   name: string;
   avatar: string;
   pin?: string;
+  courseId?: CourseId;
   createdAt: string;
   lastActiveDate: string; // YYYY-MM-DD
   streakDays: number;

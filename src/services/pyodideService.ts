@@ -1,5 +1,6 @@
-import { CodingTask } from '../types';
+import { CodingTask, TkinterState, TurtleState } from '../types';
 import { FriendlyError, translatePythonError } from '../utils/errorTranslator';
+import { PYTHON_GRAPHICS_SHIMS } from './pyodideGraphicsShims';
 
 declare global {
   interface Window {
@@ -24,6 +25,8 @@ export interface RunResult {
   durationMs: number;
   waitingForInput?: boolean;
   inputPrompt?: string;
+  turtleState?: TurtleState;
+  tkinterState?: TkinterState;
 }
 
 export interface CheckResult extends RunResult {
@@ -32,6 +35,17 @@ export interface CheckResult extends RunResult {
 }
 
 const PYODIDE_CDN = 'https://cdn.jsdelivr.net/pyodide/v0.27.2/full/';
+
+function parseJsonSafe<T>(raw: string): T | undefined {
+  if (!raw) return undefined;
+  try {
+    const parsed = JSON.parse(raw) as T & { active?: boolean };
+    if (parsed && parsed.active) return parsed;
+    return undefined;
+  } catch {
+    return undefined;
+  }
+}
 
 class PyodideService {
   private pyodide: PyodideInterface | null = null;
@@ -90,6 +104,8 @@ class PyodideService {
           throw new Error('window.loadPyodide недоступен');
         }
         const instance = await window.loadPyodide({ indexURL: PYODIDE_CDN });
+        // Install browser shims for `turtle` and `tkinter`
+        await instance.runPythonAsync(PYTHON_GRAPHICS_SHIMS);
         this.pyodide = instance;
         this.setStatus('ready');
         return instance;
@@ -104,8 +120,7 @@ class PyodideService {
   }
 
   /**
-   * Run arbitrary code. If `sampleStdin` is provided (e.g. for `input()` tasks),
-   * lines from `sampleStdin` are fed automatically into `input()` without ugly browser popups.
+   * Run arbitrary code. Supports stdout, input(), `turtle`, and `tkinter`.
    */
   public async runCode(userCode: string, sampleStdin?: string): Promise<RunResult> {
     const start = performance.now();
@@ -120,7 +135,10 @@ class PyodideService {
       });
 
       const wrapper = `
-import sys, io, traceback, builtins
+import sys, io, traceback, builtins, json
+
+_install_turtle_module()
+_install_tkinter_module()
 
 __buf__ = io.StringIO()
 __old_stdout__ = sys.stdout
@@ -160,21 +178,27 @@ finally:
     sys.stderr = __old_stderr__
     builtins.input = __old_input__
 
-(__buf__.getvalue(), __error_text__)
+__turtle_json__ = json.dumps(_TURTLE_STATE.to_dict()) if _TURTLE_STATE.active else ''
+__tk_json__ = json.dumps(_TK_STATE.to_dict()) if _TK_STATE.active else ''
+(__buf__.getvalue(), __error_text__, __turtle_json__, __tk_json__)
 `;
 
-      const res = (await py.runPythonAsync(wrapper)) as { toJs: () => [string, string] };
-      const [stdout, errorText] = res.toJs();
+      const res = (await py.runPythonAsync(wrapper)) as { toJs: () => [string, string, string, string] };
+      const [stdout, errorText, turtleJson, tkJson] = res.toJs();
       const durationMs = Math.round(performance.now() - start);
+      const turtleState = parseJsonSafe<TurtleState>(turtleJson);
+      const tkinterState = parseJsonSafe<TkinterState>(tkJson);
 
       if (errorText) {
         return {
           stdout,
           error: translatePythonError(errorText),
           durationMs,
+          turtleState,
+          tkinterState,
         };
       }
-      return { stdout, durationMs };
+      return { stdout, durationMs, turtleState, tkinterState };
     } catch (err) {
       const durationMs = Math.round(performance.now() - start);
       const raw = err instanceof Error ? err.message : String(err);
@@ -187,10 +211,7 @@ finally:
   }
 
   /**
-   * Run code interactively in the Playground console:
-   * Whenever Python calls input() and needs another value beyond `providedInputs`,
-   * execution pauses cleanly and returns `waitingForInput: true` so the user types
-   * directly inside the retro terminal console!
+   * Run code interactively in the Playground console (supports input(), turtle, and tkinter).
    */
   public async runInteractive(userCode: string, providedInputs: string[]): Promise<RunResult> {
     const start = performance.now();
@@ -201,6 +222,9 @@ finally:
 
       const wrapper = `
 import sys, io, traceback, builtins, json
+
+_install_turtle_module()
+_install_tkinter_module()
 
 class __NeedMoreInput__(Exception):
     def __init__(self, prompt):
@@ -245,20 +269,26 @@ finally:
     sys.stderr = __old_stderr__
     builtins.input = __old_input__
 
-(__buf__.getvalue(), __error_text__, __waiting__, __prompt_text__)
+__turtle_json__ = json.dumps(_TURTLE_STATE.to_dict()) if _TURTLE_STATE.active else ''
+__tk_json__ = json.dumps(_TK_STATE.to_dict()) if _TK_STATE.active else ''
+(__buf__.getvalue(), __error_text__, __waiting__, __prompt_text__, __turtle_json__, __tk_json__)
 `;
 
       const res = (await py.runPythonAsync(wrapper)) as {
-        toJs: () => [string, string, boolean, string];
+        toJs: () => [string, string, boolean, string, string, string];
       };
-      const [stdout, errorText, waitingForInput, inputPrompt] = res.toJs();
+      const [stdout, errorText, waitingForInput, inputPrompt, turtleJson, tkJson] = res.toJs();
       const durationMs = Math.round(performance.now() - start);
+      const turtleState = parseJsonSafe<TurtleState>(turtleJson);
+      const tkinterState = parseJsonSafe<TkinterState>(tkJson);
 
       if (errorText) {
         return {
           stdout,
           error: translatePythonError(errorText),
           durationMs,
+          turtleState,
+          tkinterState,
         };
       }
       return {
@@ -266,6 +296,8 @@ finally:
         durationMs,
         waitingForInput,
         inputPrompt,
+        turtleState,
+        tkinterState,
       };
     } catch (err) {
       const durationMs = Math.round(performance.now() - start);
@@ -275,6 +307,168 @@ finally:
         error: translatePythonError(raw),
         durationMs,
       };
+    }
+  }
+
+  /**
+   * Dispatch a keyboard event to the active `turtle` program (`window.onkey`).
+   */
+  public async triggerTurtleKey(
+    key: string
+  ): Promise<{ turtleState?: TurtleState; stdout: string; error?: FriendlyError }> {
+    if (!this.pyodide) return { stdout: '' };
+    try {
+      this.pyodide.globals.set('__turtle_key__', key);
+      const res = (await this.pyodide.runPythonAsync(`
+import sys, io, traceback, json
+__buf__ = io.StringIO()
+__old_stdout__ = sys.stdout
+__old_stderr__ = sys.stderr
+sys.stdout = __buf__
+sys.stderr = __buf__
+__err__ = ''
+try:
+    _TURTLE_STATE.press_key(__turtle_key__)
+except Exception:
+    __err__ = traceback.format_exc()
+finally:
+    sys.stdout = __old_stdout__
+    sys.stderr = __old_stderr__
+(__buf__.getvalue(), __err__, json.dumps(_TURTLE_STATE.to_dict()) if _TURTLE_STATE.active else '')
+`)) as { toJs: () => [string, string, string] };
+      const [stdout, errText, turtleJson] = res.toJs();
+      return {
+        stdout,
+        turtleState: parseJsonSafe<TurtleState>(turtleJson),
+        error: errText ? translatePythonError(errText) : undefined,
+      };
+    } catch (err) {
+      return {
+        stdout: '',
+        error: translatePythonError(err instanceof Error ? err.message : String(err)),
+      };
+    }
+  }
+
+  /**
+   * Interactive Tkinter helpers (live Entry edits, Checkbutton toggles, Scale moves, Button clicks).
+   */
+  public async updateTkEntry(widgetId: string, value: string): Promise<TkinterState | undefined> {
+    if (!this.pyodide) return undefined;
+    try {
+      this.pyodide.globals.set('__tk_wid__', widgetId);
+      this.pyodide.globals.set('__tk_val__', value);
+      const jsonStr = (await this.pyodide.runPythonAsync(`
+import json
+w = _TK_STATE.widgets_by_id.get(__tk_wid__)
+if w is not None:
+    w._set_value(__tk_val__)
+json.dumps(_TK_STATE.to_dict()) if _TK_STATE.active else ''
+`)) as string;
+      return parseJsonSafe<TkinterState>(jsonStr);
+    } catch {
+      return undefined;
+    }
+  }
+
+  public async triggerTkButton(
+    widgetId: string
+  ): Promise<{ tkinterState?: TkinterState; stdout: string; error?: FriendlyError }> {
+    if (!this.pyodide) return { stdout: '' };
+    try {
+      this.pyodide.globals.set('__tk_wid__', widgetId);
+      const res = (await this.pyodide.runPythonAsync(`
+import sys, io, traceback, json
+__buf__ = io.StringIO()
+__old_stdout__ = sys.stdout
+__old_stderr__ = sys.stderr
+sys.stdout = __buf__
+sys.stderr = __buf__
+__err__ = ''
+try:
+    w = _TK_STATE.widgets_by_id.get(__tk_wid__)
+    if w is not None:
+        w.invoke()
+except Exception:
+    __err__ = traceback.format_exc()
+finally:
+    sys.stdout = __old_stdout__
+    sys.stderr = __old_stderr__
+(__buf__.getvalue(), __err__, json.dumps(_TK_STATE.to_dict()) if _TK_STATE.active else '')
+`)) as { toJs: () => [string, string, string] };
+      const [stdout, errText, tkJson] = res.toJs();
+      return {
+        stdout,
+        tkinterState: parseJsonSafe<TkinterState>(tkJson),
+        error: errText ? translatePythonError(errText) : undefined,
+      };
+    } catch (err) {
+      return {
+        stdout: '',
+        error: translatePythonError(err instanceof Error ? err.message : String(err)),
+      };
+    }
+  }
+
+  public async toggleTkCheck(
+    widgetId: string
+  ): Promise<{ tkinterState?: TkinterState; stdout: string; error?: FriendlyError }> {
+    if (!this.pyodide) return { stdout: '' };
+    try {
+      this.pyodide.globals.set('__tk_wid__', widgetId);
+      const res = (await this.pyodide.runPythonAsync(`
+import sys, io, traceback, json
+__buf__ = io.StringIO()
+__old_stdout__ = sys.stdout
+__old_stderr__ = sys.stderr
+sys.stdout = __buf__
+sys.stderr = __buf__
+__err__ = ''
+try:
+    w = _TK_STATE.widgets_by_id.get(__tk_wid__)
+    if w is not None:
+        w._toggle()
+except Exception:
+    __err__ = traceback.format_exc()
+finally:
+    sys.stdout = __old_stdout__
+    sys.stderr = __old_stderr__
+(__buf__.getvalue(), __err__, json.dumps(_TK_STATE.to_dict()) if _TK_STATE.active else '')
+`)) as { toJs: () => [string, string, string] };
+      const [stdout, errText, tkJson] = res.toJs();
+      return {
+        stdout,
+        tkinterState: parseJsonSafe<TkinterState>(tkJson),
+        error: errText ? translatePythonError(errText) : undefined,
+      };
+    } catch (err) {
+      return {
+        stdout: '',
+        error: translatePythonError(err instanceof Error ? err.message : String(err)),
+      };
+    }
+  }
+
+  public async updateTkScale(widgetId: string, value: number): Promise<TkinterState | undefined> {
+    if (!this.pyodide) return undefined;
+    try {
+      this.pyodide.globals.set('__tk_wid__', widgetId);
+      this.pyodide.globals.set('__tk_num__', value);
+      const jsonStr = (await this.pyodide.runPythonAsync(`
+import json
+w = _TK_STATE.widgets_by_id.get(__tk_wid__)
+if w is not None:
+    w.set(__tk_num__)
+    if callable(w._command):
+        try:
+            w._command(__tk_num__)
+        except TypeError:
+            w._command()
+json.dumps(_TK_STATE.to_dict()) if _TK_STATE.active else ''
+`)) as string;
+      return parseJsonSafe<TkinterState>(jsonStr);
+    } catch {
+      return undefined;
     }
   }
 
@@ -289,10 +483,14 @@ finally:
       py.globals.set('__expected_example__', task.expectedOutputExample || '');
       py.globals.set('__requires_def__', task.starterCode.includes('def '));
       py.globals.set('__is_art__', task.category === 'art');
+      py.globals.set('__is_visual_runtime__', task.runtime === 'turtle' || task.runtime === 'tkinter');
       py.globals.set('__test_cases_json__', JSON.stringify(task.testCases || []));
 
       const wrapper = `
 import sys, io, traceback, re, json, builtins
+
+_install_turtle_module()
+_install_tkinter_module()
 
 def __norm_strict__(s):
     lines = s.replace('\\r\\n', '\\n').strip().split('\\n')
@@ -382,12 +580,15 @@ try:
                 __feedback__ = f'Ответ не совпал.\\nОжидалось:\\n{__exp__}\\n\\nПолучилось:\\n{__actual_stdout__ or "(пусто)"}'
         else:
             __ns__['__stdout__'] = __actual_stdout__
+            __ns__['__turtle__'] = _TURTLE_STATE
+            __ns__['__tk__'] = _TK_STATE
+            __ns__['__source__'] = __user_code__
             try:
                 exec(__test_code__, __ns__)
                 __passed__ = True
-                __feedback__ = 'Блестяще! Ответ верный!'
+                __feedback__ = 'Блестяще! Программа успешно прошла проверку!'
             except (AssertionError, NameError) as ae:
-                if (not __requires_def__) and __expected_example__ and __outputs_match__(__raw_out__, __expected_example__):
+                if (not __is_visual_runtime__) and (not __requires_def__) and __expected_example__ and __outputs_match__(__raw_out__, __expected_example__):
                     __passed__ = True
                     __feedback__ = 'Отлично! Ответ совпал — задача зачтена!'
                 else:
@@ -396,7 +597,7 @@ try:
                     if isinstance(ae, NameError):
                         __feedback__ = f'Ответ пока не совпадает с ожидаемым.\\nОжидалось:\\n{__exp__}\\n\\nПолучилось:\\n{__actual_stdout__ or "(пусто)"}'
                     else:
-                        __feedback__ = str(ae) if str(ae) else f'Ответ не совпал с ожидаемым.\\nОжидалось:\\n{__exp__}\\n\\nПолучилось:\\n{__actual_stdout__ or "(пусто)"}'
+                        __feedback__ = str(ae) if str(ae) else f'Ответ не совпал с ожидаемым.\\nОжидалось:\\n{__exp__}'
 except Exception:
     __error_text__ = traceback.format_exc()
     __passed__ = False
@@ -406,12 +607,18 @@ finally:
     sys.stderr = __old_stderr__
     builtins.input = __old_input__
 
-(__first_stdout__, __error_text__, __passed__, __feedback__)
+__turtle_json__ = json.dumps(_TURTLE_STATE.to_dict()) if _TURTLE_STATE.active else ''
+__tk_json__ = json.dumps(_TK_STATE.to_dict()) if _TK_STATE.active else ''
+(__first_stdout__, __error_text__, __passed__, __feedback__, __turtle_json__, __tk_json__)
 `;
 
-      const res = (await py.runPythonAsync(wrapper)) as { toJs: () => [string, string, boolean, string] };
-      const [stdout, errorText, passed, feedback] = res.toJs();
+      const res = (await py.runPythonAsync(wrapper)) as {
+        toJs: () => [string, string, boolean, string, string, string];
+      };
+      const [stdout, errorText, passed, feedback, turtleJson, tkJson] = res.toJs();
       const durationMs = Math.round(performance.now() - start);
+      const turtleState = parseJsonSafe<TurtleState>(turtleJson);
+      const tkinterState = parseJsonSafe<TkinterState>(tkJson);
 
       if (errorText) {
         return {
@@ -420,6 +627,8 @@ finally:
           durationMs,
           passed: false,
           feedback,
+          turtleState,
+          tkinterState,
         };
       }
       return {
@@ -427,6 +636,8 @@ finally:
         durationMs,
         passed,
         feedback,
+        turtleState,
+        tkinterState,
       };
     } catch (err) {
       const durationMs = Math.round(performance.now() - start);

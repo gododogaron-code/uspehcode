@@ -1,5 +1,5 @@
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
-import { StudentProfile } from '../types';
+import { CourseId, StudentProfile } from '../types';
 
 const PROFILES_KEY = 'pykids98_profiles_v1';
 const TABLE_NAME = 'student_profiles';
@@ -37,11 +37,19 @@ export function getAdminPassword(): string {
 
 export function normalizeProfile(raw: Partial<StudentProfile>): StudentProfile {
   const today = new Date().toISOString().slice(0, 10);
+  const solvedTasks = Array.isArray(raw.solvedTaskIds) ? raw.solvedTaskIds : [];
+  const validCourse: CourseId =
+    raw.courseId === 'zero' || raw.courseId === 'pre-beginner' || raw.courseId === 'beginner'
+      ? raw.courseId
+      : solvedTasks.some((id) => id.startsWith('t'))
+      ? 'beginner'
+      : 'zero';
   return {
     id: raw.id || `user_${Date.now()}`,
     name: raw.name || 'Ученик',
     avatar: raw.avatar || 'invader',
     pin: raw.pin || undefined,
+    courseId: validCourse,
     createdAt: raw.createdAt || new Date().toISOString(),
     lastActiveDate: raw.lastActiveDate || today,
     streakDays: raw.streakDays ?? 1,

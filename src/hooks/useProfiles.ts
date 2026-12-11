@@ -10,7 +10,7 @@ import {
   saveLocalProfiles,
   upsertCloudProfile,
 } from '../services/storageService';
-import { ActivityLogItem, ExamAttemptRecord, StudentProfile } from '../types';
+import { ActivityLogItem, CourseId, ExamAttemptRecord, StudentProfile } from '../types';
 
 const ACTIVE_ID_KEY = 'pykids98_active_profile_v1';
 
@@ -177,7 +177,8 @@ export function useProfiles() {
       name: string,
       avatar: string,
       pin: string,
-      autoLogin = false
+      autoLogin = false,
+      courseId: CourseId = 'zero'
     ): { ok: boolean; error?: string; profile?: StudentProfile } => {
       const trimmed = name.trim();
       const duplicate = profiles.find((p) => p.name.toLowerCase() === trimmed.toLowerCase());
@@ -193,6 +194,7 @@ export function useProfiles() {
         name: trimmed,
         avatar,
         pin: pin.trim(),
+        courseId,
         createdAt: new Date().toISOString(),
         lastActiveDate: today,
         streakDays: 1,
@@ -439,6 +441,20 @@ export function useProfiles() {
     [updateProfileById]
   );
 
+  const adminSetCourse = useCallback(
+    (studentId: string, courseId: CourseId) => {
+      updateProfileById(
+        studentId,
+        (p) => ({
+          ...p,
+          courseId,
+        }),
+        true
+      );
+    },
+    [updateProfileById]
+  );
+
   const adminAddBonusXp = useCallback(
     (studentId: string, bonusXp: number, reason: string) => {
       updateProfileById(
@@ -505,6 +521,7 @@ export function useProfiles() {
     saveCode,
     updateProfileMeta,
     adminResetPin,
+    adminSetCourse,
     adminAddBonusXp,
     adminGrantExamRetake,
     importProfileJson,

@@ -1,9 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { CheckResult, pyodideService } from '../services/pyodideService';
-import { ExamAttemptRecord, ExamTaskSubmission, ModuleExam } from '../types';
+import { ExamAttemptRecord, ExamTaskSubmission, ModuleExam, TkinterState, TurtleState } from '../types';
 import { CodeEditor } from './CodeEditor';
 import { RetroIcon } from './RetroIcon';
 import { RetroModal } from './RetroModal';
+import { TkinterWindowPreview } from './TkinterWindowPreview';
+import { TurtleCanvasPreview } from './TurtleCanvasPreview';
 import { AlertTriangle, CheckCircle2, Clock, Lock, Play, Send, ShieldCheck, XCircle } from 'lucide-react';
 
 interface ExamViewProps {
@@ -49,7 +51,12 @@ export const ExamView: React.FC<ExamViewProps> = ({
     Object.fromEntries(exam.tasks.map((t) => [t.id, t.sampleInput ?? '']))
   );
   const [taskResults, setTaskResults] = useState<Record<string, CheckResult>>({});
-  const [taskRunOutputs, setTaskRunOutputs] = useState<Record<string, { stdout: string; durationMs: number; error?: string }>>({});
+  const [taskRunOutputs, setTaskRunOutputs] = useState<
+    Record<
+      string,
+      { stdout: string; durationMs: number; error?: string; turtleState?: TurtleState; tkinterState?: TkinterState }
+    >
+  >({});
   const [checkingId, setCheckingId] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [confirmSubmitOpen, setConfirmSubmitOpen] = useState(false);
@@ -114,6 +121,8 @@ export const ExamView: React.FC<ExamViewProps> = ({
         stdout: res.stdout,
         durationMs: res.durationMs,
         error: res.error ? `${res.error.title}: ${res.error.explanation}` : undefined,
+        turtleState: res.turtleState,
+        tkinterState: res.tkinterState,
       },
     }));
     setCheckingId(null);
@@ -588,6 +597,8 @@ export const ExamView: React.FC<ExamViewProps> = ({
 
                 {res && (
                   <div className="space-y-2">
+                    {res.turtleState && <TurtleCanvasPreview initialState={res.turtleState} interactive />}
+                    {res.tkinterState && <TkinterWindowPreview initialState={res.tkinterState} interactive />}
                     <div
                       className={`p-2.5 border text-xs whitespace-pre-line font-code ${
                         res.passed
@@ -597,25 +608,31 @@ export const ExamView: React.FC<ExamViewProps> = ({
                     >
                       {res.feedback}
                     </div>
-                    <div>
-                      <div className="text-[11px] uppercase font-bold text-dim mb-1">
-                        Вывод программы (Тест 1, {res.durationMs} мс):
+                    {(!res.turtleState && !res.tkinterState) || res.stdout ? (
+                      <div>
+                        <div className="text-[11px] uppercase font-bold text-dim mb-1">
+                          Вывод программы ({res.durationMs} мс):
+                        </div>
+                        <pre className="retro-dos p-2.5 font-code text-xs whitespace-pre-wrap m-0">
+                          {res.stdout || '(пусто)'}
+                        </pre>
                       </div>
-                      <pre className="retro-dos p-2.5 font-code text-xs whitespace-pre-wrap m-0">
-                        {res.stdout || '(пусто)'}
-                      </pre>
-                    </div>
+                    ) : null}
                   </div>
                 )}
 
                 {!res && runOut && (
                   <div className="space-y-1.5">
+                    {runOut.turtleState && <TurtleCanvasPreview initialState={runOut.turtleState} interactive />}
+                    {runOut.tkinterState && <TkinterWindowPreview initialState={runOut.tkinterState} interactive />}
                     <div className="text-[11px] uppercase font-bold text-dim">
                       Пробный запуск ({runOut.durationMs} мс):
                     </div>
-                    <pre className="retro-dos p-2.5 font-code text-xs whitespace-pre-wrap m-0">
-                      {runOut.stdout || '(пусто)'}
-                    </pre>
+                    {(!runOut.turtleState && !runOut.tkinterState) || runOut.stdout ? (
+                      <pre className="retro-dos p-2.5 font-code text-xs whitespace-pre-wrap m-0">
+                        {runOut.stdout || '(выполнено)'}
+                      </pre>
+                    ) : null}
                     {runOut.error && (
                       <div className="p-2 border border-[var(--dos-red)] text-xs text-accent-red">
                         🐞 {runOut.error}

@@ -4,6 +4,8 @@ import { CheckResult, pyodideService, RunResult } from '../services/pyodideServi
 import { CodingTask } from '../types';
 import { CodeEditor } from './CodeEditor';
 import { RetroIcon } from './RetroIcon';
+import { TkinterWindowPreview } from './TkinterWindowPreview';
+import { TurtleCanvasPreview } from './TurtleCanvasPreview';
 import { playError, playRun, playSuccess } from '../services/retroSound';
 import { RetroModal } from './RetroModal';
 import { CheckCircle2, Eye, HelpCircle, Play, RotateCcw, Send, Terminal } from 'lucide-react';
@@ -151,6 +153,16 @@ export const TaskWorkspace: React.FC<TaskWorkspaceProps> = ({
                   <RetroIcon icon="pencil" size={13} /> input() • {task.testCases?.length || 6} тестов
                 </span>
               )}
+              {task.runtime === 'turtle' && (
+                <span className="retro-tag text-accent-green">
+                  <RetroIcon icon="palette" size={13} /> Turtle Графика
+                </span>
+              )}
+              {task.runtime === 'tkinter' && (
+                <span className="retro-tag text-accent-pink">
+                  <RetroIcon icon="computer" size={13} /> Tkinter Окно
+                </span>
+              )}
               <span className="retro-tag">
                 <RetroIcon icon={catMeta.icon} size={13} /> {catMeta.label}
               </span>
@@ -183,7 +195,15 @@ export const TaskWorkspace: React.FC<TaskWorkspaceProps> = ({
             <div>
               <div className="text-xs font-bold uppercase text-[#000080] mb-1 flex items-center gap-1.5">
                 {task.sampleInput !== undefined && <RetroIcon icon="computer" size={14} />}
-                <span>{task.sampleInput !== undefined ? 'Ожидаемый вывод для примера:' : 'Ожидаемый вывод в консоли:'}</span>
+                <span>
+                  {task.runtime === 'turtle'
+                    ? 'Что должно появиться на холсте Turtle:'
+                    : task.runtime === 'tkinter'
+                    ? 'Что должно появиться в окне Tkinter:'
+                    : task.sampleInput !== undefined
+                    ? 'Ожидаемый вывод для примера:'
+                    : 'Ожидаемый вывод в консоли:'}
+                </span>
               </div>
               <pre className="retro-dos p-3 font-code text-xs sm:text-sm text-[#00FF00] whitespace-pre-wrap m-0">
                 {task.expectedOutputExample}
@@ -351,6 +371,14 @@ export const TaskWorkspace: React.FC<TaskWorkspaceProps> = ({
               )}
             </div>
           </div>
+
+          {/* Live Turtle Canvas / Tkinter GUI Preview */}
+          {activeResult?.turtleState && (
+            <TurtleCanvasPreview initialState={activeResult.turtleState} interactive />
+          )}
+          {activeResult?.tkinterState && (
+            <TkinterWindowPreview initialState={activeResult.tkinterState} interactive />
+          )}
 
           {/* MS-DOS Style Output Console */}
           <div className="retro-window">

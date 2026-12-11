@@ -414,4 +414,28 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     conditionText: 'Все 4 проекта Модуля 9',
     check: (p, _t, modules) => isModuleTasksDone(p, modules, 'm9'),
   },
+  {
+    id: 'course-zero-master',
+    title: 'Мастер Turtle (Zero)',
+    description: 'Решил все задачи курса Zero и создал игру «Побег из Лабиринта»!',
+    icon: 'palette',
+    color: '#4EC9B0',
+    conditionText: 'Все задачи курса Zero',
+    check: (p, _t, modules) => {
+      const zeroMods = modules.filter((m) => m.courseId === 'zero');
+      return zeroMods.length > 0 && zeroMods.every((m) => m.tasks.every((t) => p.solvedTaskIds.includes(t.id)));
+    },
+  },
+  {
+    id: 'course-pre-master',
+    title: 'Мастер Tkinter (Pre-Beginner)',
+    description: 'Решил все задачи курса Pre-Beginner и освоил GUI на Tkinter!',
+    icon: 'computer',
+    color: '#C586C0',
+    conditionText: 'Все задачи курса Pre-Beginner',
+    check: (p, _t, modules) => {
+      const preMods = modules.filter((m) => m.courseId === 'pre-beginner');
+      return preMods.length > 0 && preMods.every((m) => m.tasks.every((t) => p.solvedTaskIds.includes(t.id)));
+    },
+  },
 ];

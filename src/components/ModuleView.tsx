@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { COURSE_MAP } from '../data/curriculum';
 import { AppRoute, ExamAttemptRecord, LearningModule, StudentProfile } from '../types';
 import { ExamView } from './ExamView';
 import { QuizViewer } from './QuizViewer';
@@ -72,7 +73,7 @@ export const ModuleView: React.FC<ModuleViewProps> = ({
           <div className="flex items-center gap-2 min-w-0">
             <RetroIcon icon={module.icon} size={18} />
             <span className="truncate">
-              Модуль {module.number}: {module.title}
+              [{module.courseId ? COURSE_MAP[module.courseId].shortTitle : 'Python'}] Модуль {module.number}: {module.title}
             </span>
           </div>
           <button

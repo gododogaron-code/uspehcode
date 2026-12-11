@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { ACHIEVEMENTS, AVATARS, getRankForXp } from '../data/achievements';
 import { RetroAvatar } from './RetroAvatar';
 import { RetroIcon } from './RetroIcon';
-import { ALL_QUIZZES, ALL_TASKS, ALL_THEORY_IDS, CATEGORY_META, CURRICULUM } from '../data/curriculum';
+import { ALL_QUIZZES, ALL_TASKS, ALL_THEORY_IDS, CATEGORY_META, COURSE_MAP, CURRICULUM } from '../data/curriculum';
 import { AppRoute, StudentProfile } from '../types';
 import { Edit3, Flame, LogOut, Save, Trophy } from 'lucide-react';
 
@@ -198,7 +198,7 @@ export const CabinetView: React.FC<CabinetViewProps> = ({
                 >
                   <div className="flex items-center justify-between gap-2 text-xs mb-1">
                     <span className="font-bold text-black truncate inline-flex items-center gap-1.5">
-                      <RetroIcon icon={m.icon} size={15} /> {m.number}. {m.title}
+                      <RetroIcon icon={m.icon} size={15} /> [{m.courseId ? COURSE_MAP[m.courseId].shortTitle : 'Python'}] М{m.number}: {m.title}
                     </span>
                     <span className="font-code text-[#008000] font-bold shrink-0">{pct}%</span>
                   </div>

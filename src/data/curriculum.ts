@@ -1,4 +1,4 @@
-import { CodingTask, LearningModule, ModuleExam, QuizQuestion, TaskCategory } from '../types';
+import { CodingTask, CourseDef, CourseId, LearningModule, ModuleExam, QuizQuestion, TaskCategory } from '../types';
 import { module1 } from './modules/module1';
 import { module2 } from './modules/module2';
 import { module3 } from './modules/module3';
@@ -25,6 +25,56 @@ import { pro8Quizzes, pro8Tasks } from './modules/pro8';
 import { storyIoTasksByModule } from './modules/storyIoTasks';
 import { EXAM_EXPANSIONS } from './modules/expandedExams';
 import { EXTRA_IO_TESTS } from './modules/extraIoTests';
+import { zeroModule1 } from './modules/zero1';
+import { zeroModule2 } from './modules/zero2';
+import { zeroModule3 } from './modules/zero3';
+import { zeroModule4 } from './modules/zero4';
+import { preModule1 } from './modules/pre1';
+import { preModule2 } from './modules/pre2';
+import { preModule3 } from './modules/pre3';
+import { preModule4 } from './modules/pre4';
+
+export const COURSES: CourseDef[] = [
+  {
+    id: 'zero',
+    title: 'Zero — Модуль «Turtle»',
+    shortTitle: 'Zero (Turtle)',
+    badge: 'УРОВЕНЬ 0',
+    subtitle: 'Графика, координаты, циклы и 2D-игра «Побег из Лабиринта»',
+    description:
+      'Идеальный старт в программировании на Python! От первых линий, «Цветного домика» и «Космической спирали» до собственной интерактивной 2D-игры «Побег из Лабиринта».',
+    icon: 'palette',
+    accentColor: '#4EC9B0',
+  },
+  {
+    id: 'pre-beginner',
+    title: 'Pre-Beginner — Модуль «Tkinter»',
+    shortTitle: 'Pre-Beginner (Tkinter)',
+    badge: 'УРОВЕНЬ 1',
+    subtitle: 'Оконные приложения, кнопки, события, Canvas и мини-программы',
+    description:
+      'Создаём настоящие графические приложения с окнами, кнопками, полями ввода, диалогами и холстом Canvas: Кликер, Светофор, Пиццерия, Викторина и Калькулятор!',
+    icon: 'computer',
+    accentColor: '#C586C0',
+  },
+  {
+    id: 'beginner',
+    title: 'Beginner — Полный курс Python',
+    shortTitle: 'Beginner (Python)',
+    badge: 'УРОВЕНЬ 2',
+    subtitle: 'Алгоритмы, числа, условия, циклы, функции, списки и 4 больших проекта',
+    description:
+      'Фундаментальный курс Python: 9 модулей, сотни разнообразных задач с математикой и без, автоматические тесты input() и мастерская проектов.',
+    icon: 'rocket',
+    accentColor: '#DCDCAA',
+  },
+];
+
+export const COURSE_MAP: Record<CourseId, CourseDef> = {
+  zero: COURSES[0],
+  'pre-beginner': COURSES[1],
+  beginner: COURSES[2],
+};
 
 function enrichTasks(tasks: CodingTask[]): CodingTask[] {
   return tasks.map((t) => {
@@ -47,56 +97,77 @@ function buildExam(base: ModuleExam, modId: string): ModuleExam {
   };
 }
 
-const RAW_CURRICULUM: LearningModule[] = [
+const ZERO_MODULES: LearningModule[] = [zeroModule1, zeroModule2, zeroModule3, zeroModule4];
+
+const PRE_BEGINNER_MODULES: LearningModule[] = [preModule1, preModule2, preModule3, preModule4];
+
+const BEGINNER_RAW_MODULES: LearningModule[] = [
   {
     ...module1,
+    courseId: 'beginner',
     quizzes: [...module1.quizzes, ...extra1Quizzes],
     tasks: [...module1.tasks, ...extra1Tasks],
     exam: buildExam(exam1, 'm1'),
   },
   {
     ...module2,
+    courseId: 'beginner',
     quizzes: [...module2.quizzes, ...extra2Quizzes],
     tasks: [...module2.tasks, ...extra2Tasks, ...(storyIoTasksByModule.m2 || [])],
     exam: buildExam(exam2, 'm2'),
   },
   {
     ...module3,
+    courseId: 'beginner',
     quizzes: [...module3.quizzes, ...extra3Quizzes, ...pro3Quizzes],
     tasks: [...module3.tasks, ...extra3Tasks, ...pro3Tasks, ...(storyIoTasksByModule.m3 || [])],
     exam: buildExam(exam3, 'm3'),
   },
   {
     ...module4,
+    courseId: 'beginner',
     quizzes: [...module4.quizzes, ...extra4Quizzes, ...pro4Quizzes],
     tasks: [...module4.tasks, ...extra4Tasks, ...pro4Tasks, ...(storyIoTasksByModule.m4 || [])],
     exam: buildExam(exam4, 'm4'),
   },
   {
     ...module5,
+    courseId: 'beginner',
     quizzes: [...module5.quizzes, ...extra5Quizzes, ...pro5Quizzes],
     tasks: [...module5.tasks, ...extra5Tasks, ...pro5Tasks, ...(storyIoTasksByModule.m5 || [])],
     exam: buildExam(exam5, 'm5'),
   },
   {
     ...module6,
+    courseId: 'beginner',
     quizzes: [...module6.quizzes, ...extra6Quizzes, ...pro6Quizzes],
     tasks: [...module6.tasks, ...extra6Tasks, ...pro6Tasks, ...(storyIoTasksByModule.m6 || [])],
     exam: buildExam(exam6, 'm6'),
   },
   {
     ...module7,
+    courseId: 'beginner',
     quizzes: [...module7.quizzes, ...extra7Quizzes, ...pro7Quizzes],
     tasks: [...module7.tasks, ...extra7Tasks, ...pro7Tasks, ...(storyIoTasksByModule.m7 || [])],
     exam: buildExam(exam7, 'm7'),
   },
   {
     ...module8,
+    courseId: 'beginner',
     quizzes: [...module8.quizzes, ...extra8Quizzes, ...pro8Quizzes],
     tasks: [...module8.tasks, ...extra8Tasks, ...pro8Tasks, ...(storyIoTasksByModule.m8 || [])],
     exam: buildExam(exam8, 'm8'),
   },
-  module9,
+  {
+    ...module9,
+    courseId: 'beginner',
+  },
+];
+
+const RAW_CURRICULUM: LearningModule[] = [
+  ...ZERO_MODULES,
+  ...PRE_BEGINNER_MODULES,
+  ...BEGINNER_RAW_MODULES,
 ];
 
 export const CURRICULUM: LearningModule[] = RAW_CURRICULUM.map((m) => ({
@@ -104,6 +175,10 @@ export const CURRICULUM: LearningModule[] = RAW_CURRICULUM.map((m) => ({
   tasks: enrichTasks(m.tasks),
   exam: { ...m.exam, tasks: enrichTasks(m.exam.tasks) },
 }));
+
+export function getModulesByCourse(courseId: CourseId): LearningModule[] {
+  return CURRICULUM.filter((m) => m.courseId === courseId);
+}
 
 export const ALL_TASKS: CodingTask[] = CURRICULUM.flatMap((m) => m.tasks);
 export const ALL_QUIZZES: QuizQuestion[] = CURRICULUM.flatMap((m) => m.quizzes);
@@ -114,15 +189,15 @@ export const CATEGORY_META: Record<TaskCategory, { label: string; color: string;
   math: { label: 'Математика', color: '#4EC9B0', icon: '🧮' },
   strings: { label: 'Строки и текст', color: '#CE9178', icon: '📝' },
   logic: { label: 'Логика', color: '#C586C0', icon: '🧠' },
-  art: { label: 'ASCII-арт', color: '#DCDCAA', icon: '🎨' },
+  art: { label: 'Графика и Арт', color: '#DCDCAA', icon: '🎨' },
   games: { label: 'Игры и квесты', color: '#9CDCFE', icon: '🎮' },
 };
 
 export const DAILY_TIPS: string[] = [
   'Совет: Настоящий программист не боится ошибок — ошибки подсказывают, что улучшить!',
+  'В курсе Zero (Turtle) нажми кнопку «СЕТКА X/Y» на холсте — сразу увидишь оси координат!',
+  'В курсе Pre-Beginner (Tkinter) окна, кнопки и поля ввода работают по-настоящему — кликай прямо внутри окна!',
   'Лайфхак для планшета: Используй кнопки [Tab], [()], [""] и [:] над редактором, чтобы писать код в 2 раза быстрее!',
-  'Особые задачи со звёздочкой ★ дают до +120 XP и открывают редкие олимпиадные бейджи!',
-  'В задачах с input() твоя программа проверяется сразу на 3 разных входных данных!',
-  'Помни: "=" кладёт значение в переменную, а "==" проверяет, равны ли два значения.',
-  'Нумерация в списках Python всегда начинается с нуля: первый элемент — это список[0]!',
+  'Особые задачи со звёздочкой ★ дают до +150 XP и открывают редкие бейджи!',
+  'В задачах с input() твоя программа проверяется сразу на 6 разных входных данных!',
 ];

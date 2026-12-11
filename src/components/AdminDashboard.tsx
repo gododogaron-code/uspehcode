@@ -2,9 +2,9 @@ import React, { useMemo, useState } from 'react';
 import { ACHIEVEMENTS, AVATARS, getRankForXp } from '../data/achievements';
 import { RetroAvatar } from './RetroAvatar';
 import { RetroIcon } from './RetroIcon';
-import { ALL_EXAMS, ALL_QUIZZES, ALL_TASKS, CURRICULUM } from '../data/curriculum';
+import { ALL_EXAMS, ALL_QUIZZES, ALL_TASKS, COURSE_MAP, COURSES, CURRICULUM } from '../data/curriculum';
 import { isCloudEnabled } from '../services/storageService';
-import { StudentProfile } from '../types';
+import { CourseId, StudentProfile } from '../types';
 import { RetroModal } from './RetroModal';
 import {
   Award,
@@ -28,8 +28,14 @@ interface AdminDashboardProps {
   profiles: StudentProfile[];
   syncStatus: 'local' | 'syncing' | 'synced' | 'offline';
   onRefresh: () => void;
-  onCreateStudent: (name: string, avatar: string, pin: string) => { ok: boolean; error?: string; profile?: StudentProfile };
+  onCreateStudent: (
+    name: string,
+    avatar: string,
+    pin: string,
+    courseId: CourseId
+  ) => { ok: boolean; error?: string; profile?: StudentProfile };
   onResetPin: (studentId: string, newPin: string) => void;
+  onSetCourse: (studentId: string, courseId: CourseId) => void;
   onAddBonusXp: (studentId: string, xp: number, reason: string) => void;
   onGrantExamRetake: (studentId: string, examId: string, moduleTitle: string) => void;
   onDeleteStudent: (studentId: string) => void;
@@ -48,6 +54,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   onRefresh,
   onCreateStudent,
   onResetPin,
+  onSetCourse,
   onAddBonusXp,
   onGrantExamRetake,
   onDeleteStudent,
@@ -71,7 +78,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
   // Admin: Create Student Form State
   const [createName, setCreateName] = useState('');
-  const [createAvatar, setCreateAvatar] = useState(AVATARS[0].emoji);
+  const [createAvatar, setCreateAvatar] = useState(AVATARS[0].id);
+  const [createCourse, setCreateCourse] = useState<CourseId>('zero');
   const [createPin, setCreatePin] = useState(() => String(Math.floor(1000 + Math.random() * 9000)));
   const [createNotice, setCreateNotice] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
@@ -85,14 +93,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       setCreateNotice({ type: 'err', text: 'PIN-код должен состоять ровно из 4 цифр.' });
       return;
     }
-    const res = onCreateStudent(createName.trim(), createAvatar, createPin);
+    const res = onCreateStudent(createName.trim(), createAvatar, createPin, createCourse);
     if (!res.ok) {
       setCreateNotice({ type: 'err', text: res.error || 'Ошибка создания аккаунта.' });
       return;
     }
     setCreateNotice({
       type: 'ok',
-      text: `Создан аккаунт: Логин «${createName.trim()}», PIN: ${createPin}. Передай эти данные ученику!`,
+      text: `Создан аккаунт: Логин «${createName.trim()}», PIN: ${createPin}, Курс: ${COURSE_MAP[createCourse].shortTitle}. Передай эти данные ученику!`,
     });
     if (res.profile) setSelectedId(res.profile.id);
     setCreateName('');
@@ -302,6 +310,22 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             </div>
           </div>
 
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-[11px] font-bold uppercase text-dim">Курс ученика:</span>
+            {COURSES.map((c) => (
+              <button
+                key={c.id}
+                type="button"
+                onClick={() => setCreateCourse(c.id)}
+                className={`retro-btn !py-1 !px-2.5 text-xs ${
+                  createCourse === c.id ? 'retro-btn-primary' : ''
+                }`}
+              >
+                <RetroIcon icon={c.icon} size={13} /> {c.shortTitle}
+              </button>
+            ))}
+          </div>
+
           {createNotice && (
             <div
               className={`p-2 border text-xs font-bold ${
@@ -439,6 +463,27 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       <div className="font-code text-sm font-bold text-accent-pink">
                         {selected.unlockedAchievements.length}/{ACHIEVEMENTS.length}
                       </div>
+                    </div>
+                  </div>
+
+                  {/* Admin Course Switcher for Student */}
+                  <div className="retro-inset p-2.5 flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-xs font-bold text-accent-cyan">
+                      Назначенный курс ученика:
+                    </span>
+                    <div className="flex flex-wrap gap-1.5">
+                      {COURSES.map((c) => (
+                        <button
+                          key={c.id}
+                          type="button"
+                          onClick={() => onSetCourse(selected.id, c.id)}
+                          className={`retro-btn !py-1 !px-2.5 text-xs ${
+                            (selected.courseId ?? 'zero') === c.id ? 'retro-btn-primary' : ''
+                          }`}
+                        >
+                          <RetroIcon icon={c.icon} size={13} /> {c.shortTitle}
+                        </button>
+                      ))}
                     </div>
                   </div>
 

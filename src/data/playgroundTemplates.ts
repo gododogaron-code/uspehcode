@@ -2,6 +2,136 @@ import { PlaygroundTemplate } from '../types';
 
 export const PLAYGROUND_TEMPLATES: PlaygroundTemplate[] = [
   {
+    id: 'turtle-spiral',
+    title: 'Космическая спираль (Turtle)',
+    category: 'Zero: Turtle',
+    description: 'Эталонный проект из курса Zero — неоновая 100-витковая спираль!',
+    code: `import turtle
+
+window = turtle.Screen()
+window.bgcolor("black")
+window.title("Космическая спираль")
+spiral = turtle.Turtle()
+spiral.speed(0)
+
+colors = ["#ff007f", "#00f5d4", "#7b2cbf", "#ffee32"]
+step = 5
+
+for i in range(100):
+    spiral.color(colors[i % 4])
+    spiral.forward(step)
+    spiral.left(45)
+    step = step + 4
+
+window.mainloop()
+`,
+  },
+  {
+    id: 'turtle-maze',
+    title: 'Побег из Лабиринта (Turtle 2D)',
+    category: 'Zero: Turtle',
+    description: 'Итоговая 2D-игра курса Zero — управляй стрелочками и дойди до зелёного портала!',
+    code: `import turtle
+
+window = turtle.Screen()
+window.bgcolor("#0d1117")
+window.title("Побег из Лабиринта")
+
+START_X, START_Y = -200, -130
+game_over = False
+
+walls = [
+    (-130, -180, 30, 260),
+    (-20, -80, 30, 260),
+    (90, -180, 30, 260),
+]
+
+drawer = turtle.Turtle()
+drawer.hideturtle()
+drawer.speed(0)
+for (x, y, w, h) in walls:
+    drawer.penup(); drawer.goto(x, y); drawer.pendown()
+    drawer.color("#ef4444")
+    drawer.begin_fill()
+    for _ in range(2):
+        drawer.forward(w); drawer.left(90); drawer.forward(h); drawer.left(90)
+    drawer.end_fill()
+
+portal = turtle.Turtle()
+portal.shape("circle"); portal.color("#22c55e"); portal.shapesize(2, 2)
+portal.penup(); portal.goto(190, 120)
+
+player = turtle.Turtle()
+player.shape("turtle"); player.color("#00f5d4"); player.shapesize(1.3, 1.3)
+player.penup(); player.goto(START_X, START_Y)
+
+def check_game():
+    global game_over
+    px, py = player.xcor(), player.ycor()
+    for (x, y, w, h) in walls:
+        if x - 10 <= px <= x + w + 10 and y - 10 <= py <= y + h + 10:
+            player.dot(28, "orange")
+            player.goto(START_X, START_Y)
+            return
+    if player.distance(portal) < 32:
+        game_over = True
+        window.bgcolor("#064e3b")
+        drawer.penup(); drawer.goto(0, 0); drawer.color("#facc15")
+        drawer.write("ПОБЕДА!", align="center", font=("Arial", 32, "bold"))
+
+def move(dx, dy, angle):
+    if game_over:
+        return
+    nx = max(-240, min(240, player.xcor() + dx))
+    ny = max(-180, min(180, player.ycor() + dy))
+    player.setheading(angle)
+    player.goto(nx, ny)
+    check_game()
+
+window.listen()
+window.onkey(lambda: move(0, 25, 90), "Up")
+window.onkey(lambda: move(0, -25, 270), "Down")
+window.onkey(lambda: move(-25, 0, 180), "Left")
+window.onkey(lambda: move(25, 0, 0), "Right")
+window.mainloop()
+`,
+  },
+  {
+    id: 'tkinter-clicker',
+    title: 'Космо-Кликер (Tkinter GUI)',
+    category: 'Pre-Beginner: Tkinter',
+    description: 'Живое оконное приложение Tkinter — нажимай кнопки прямо в окне!',
+    code: `import tkinter as tk
+
+root = tk.Tk()
+root.title("Космо-Кликер")
+root.geometry("340x230")
+root.configure(bg="#0f172a")
+
+coins = 0
+power = 1
+
+lbl = tk.Label(root, text="Монеты: 0 | Сила: +1", fg="#facc15", bg="#0f172a", font=("Arial", 14, "bold"))
+lbl.pack(pady=16)
+
+def mine():
+    global coins
+    coins += power
+    lbl.config(text=f"Монеты: {coins} | Сила: +{power}")
+
+def upgrade():
+    global coins, power
+    if coins >= 5:
+        coins -= 5
+        power += 1
+        lbl.config(text=f"Монеты: {coins} | Сила: +{power}")
+
+tk.Button(root, text="Добыть монеты", bg="#16a34a", fg="white", width=18, font=("Arial", 12, "bold"), command=mine).pack(pady=6)
+tk.Button(root, text="Улучшить (+1 за 5 мон.)", bg="#7c3aed", fg="white", width=22, command=upgrade).pack(pady=6)
+root.mainloop()
+`,
+  },
+  {
     id: 'interactive-input',
     title: 'Интерактивный чат с input()',
     category: 'Ввод данных',
