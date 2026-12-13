@@ -29,7 +29,7 @@ export const TaskWorkspace: React.FC<TaskWorkspaceProps> = ({
   onTaskSolved,
   onNextTask,
 }) => {
-  const [code, setCode] = useState<string>(savedCode ?? task.starterCode);
+  const [code, setCode] = useState<string>(typeof savedCode === 'string' ? savedCode : task.starterCode);
   const [customStdin, setCustomStdin] = useState<string>(task.sampleInput ?? '');
   const [showCustomInput, setShowCustomInput] = useState<boolean>(task.sampleInput !== undefined);
   const [isBusy, setIsBusy] = useState(false);
@@ -41,7 +41,7 @@ export const TaskWorkspace: React.FC<TaskWorkspaceProps> = ({
   const [mobilePane, setMobilePane] = useState<'desc' | 'code'>('desc');
 
   useEffect(() => {
-    setCode(savedCode ?? task.starterCode);
+    setCode(typeof savedCode === 'string' ? savedCode : task.starterCode);
     setCustomStdin(task.sampleInput ?? '');
     setShowCustomInput(task.sampleInput !== undefined);
     setRunResult(null);

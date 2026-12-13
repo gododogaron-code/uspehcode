@@ -34,10 +34,42 @@ export interface CheckResult extends RunResult {
   feedback: string;
 }
 
-const PYODIDE_CDN = 'https://cdn.jsdelivr.net/pyodide/v0.27.2/full/';
+const PYODIDE_CDN_MIRRORS = [
+  'https://cdn.jsdelivr.net/pyodide/v0.27.2/full/',
+  'https://fastly.jsdelivr.net/pyodide/v0.27.2/full/',
+  'https://gcore.jsdelivr.net/pyodide/v0.27.2/full/',
+  'https://testingcf.jsdelivr.net/pyodide/v0.27.2/full/',
+];
 
-function parseJsonSafe<T>(raw: string): T | undefined {
+function extractErrorText(err: unknown): string {
+  if (typeof err === 'string') return err;
+  if (err instanceof Error) return err.message || err.name || 'Error';
+  if (err && typeof err === 'object') {
+    const obj = err as Record<string, unknown>;
+    if (typeof obj.message === 'string' && obj.message.trim()) return obj.message;
+    if (typeof obj.reason === 'string' && obj.reason.trim()) return obj.reason;
+    if (obj.reason instanceof Error) return obj.reason.message;
+    if (typeof obj.type === 'string' && obj.type.trim()) {
+      return `Ошибка загрузки Pyodide (${obj.type}). Проверь подключение к интернету.`;
+    }
+    try {
+      const s = JSON.stringify(obj);
+      if (s && s !== '{}') return s;
+    } catch {
+      // ignore circular JSON
+    }
+    return 'Ошибка запуска компилятора Python (Pyodide). Попробуй обновить страницу.';
+  }
+  return String(err ?? 'Неизвестная ошибка');
+}
+
+function parseJsonSafe<T>(raw: unknown): T | undefined {
   if (!raw) return undefined;
+  if (typeof raw === 'object') {
+    const obj = raw as T & { active?: boolean };
+    return obj && obj.active ? obj : undefined;
+  }
+  if (typeof raw !== 'string') return undefined;
   try {
     const parsed = JSON.parse(raw) as T & { active?: boolean };
     if (parsed && parsed.active) return parsed;
@@ -45,6 +77,20 @@ function parseJsonSafe<T>(raw: string): T | undefined {
   } catch {
     return undefined;
   }
+}
+
+function parseEnvelope<T>(raw: unknown): T {
+  if (typeof raw === 'string') {
+    return JSON.parse(raw) as T;
+  }
+  if (raw && typeof raw === 'object' && 'toJs' in raw && typeof (raw as { toJs: unknown }).toJs === 'function') {
+    const proxy = raw as { toJs: () => unknown; destroy?: () => void };
+    const val = proxy.toJs();
+    proxy.destroy?.();
+    if (typeof val === 'string') return JSON.parse(val) as T;
+    return val as T;
+  }
+  throw new Error('Некорректный ответ от компилятора Python (Pyodide).');
 }
 
 class PyodideService {
@@ -70,24 +116,44 @@ class PyodideService {
     this.listeners.forEach((fn) => fn(next));
   }
 
-  private injectScript(): Promise<void> {
+  private injectScript(baseUrl: string, timeoutMs = 15000): Promise<void> {
     return new Promise((resolve, reject) => {
       if (window.loadPyodide) {
         resolve();
         return;
       }
-      const existing = document.querySelector<HTMLScriptElement>('script[data-pyodide="true"]');
-      if (existing) {
-        existing.addEventListener('load', () => resolve());
-        existing.addEventListener('error', () => reject(new Error('Не удалось загрузить скрипт Pyodide')));
-        return;
-      }
+      // Remove any previously failed/stale script tag so retries never hang
+      document.querySelectorAll('script[data-pyodide="true"]').forEach((el) => el.remove());
+
       const script = document.createElement('script');
-      script.src = `${PYODIDE_CDN}pyodide.js`;
+      script.src = `${baseUrl}pyodide.js`;
       script.async = true;
       script.dataset.pyodide = 'true';
-      script.onload = () => resolve();
-      script.onerror = () => reject(new Error('Не удалось загрузить Pyodide с CDN. Проверь интернет-соединение.'));
+
+      let settled = false;
+      const timer = window.setTimeout(() => {
+        if (!settled) {
+          settled = true;
+          script.remove();
+          reject(new Error(`Таймаут загрузки Pyodide с CDN (${baseUrl})`));
+        }
+      }, timeoutMs);
+
+      script.onload = () => {
+        if (!settled) {
+          settled = true;
+          window.clearTimeout(timer);
+          resolve();
+        }
+      };
+      script.onerror = () => {
+        if (!settled) {
+          settled = true;
+          window.clearTimeout(timer);
+          script.remove();
+          reject(new Error(`Не удалось загрузить Pyodide с CDN (${baseUrl})`));
+        }
+      };
       document.head.appendChild(script);
     });
   }
@@ -98,22 +164,28 @@ class PyodideService {
 
     this.setStatus('loading');
     this.loadingPromise = (async () => {
-      try {
-        await this.injectScript();
-        if (!window.loadPyodide) {
-          throw new Error('window.loadPyodide недоступен');
+      let lastErr: unknown = new Error('Не удалось загрузить Pyodide ни с одного зеркала CDN.');
+      for (const mirror of PYODIDE_CDN_MIRRORS) {
+        try {
+          await this.injectScript(mirror);
+          if (!window.loadPyodide) {
+            throw new Error('window.loadPyodide недоступен');
+          }
+          const instance = await window.loadPyodide({ indexURL: mirror });
+          await instance.runPythonAsync(PYTHON_GRAPHICS_SHIMS);
+          this.pyodide = instance;
+          this.setStatus('ready');
+          return instance;
+        } catch (err) {
+          lastErr = err;
+          // Clear broken global so next mirror can reload cleanly
+          delete window.loadPyodide;
+          document.querySelectorAll('script[data-pyodide="true"]').forEach((el) => el.remove());
         }
-        const instance = await window.loadPyodide({ indexURL: PYODIDE_CDN });
-        // Install browser shims for `turtle` and `tkinter`
-        await instance.runPythonAsync(PYTHON_GRAPHICS_SHIMS);
-        this.pyodide = instance;
-        this.setStatus('ready');
-        return instance;
-      } catch (err) {
-        this.setStatus('error');
-        this.loadingPromise = null;
-        throw err;
       }
+      this.setStatus('error');
+      this.loadingPromise = null;
+      throw new Error(extractErrorText(lastErr));
     })();
 
     return this.loadingPromise;
@@ -126,9 +198,10 @@ class PyodideService {
     const start = performance.now();
     try {
       const py = await this.init();
-      py.globals.set('__user_code__', userCode);
+      const safeCode = typeof userCode === 'string' ? userCode : '';
+      py.globals.set('__user_code__', safeCode);
       py.globals.set('__has_stdin__', sampleStdin !== undefined);
-      py.globals.set('__sample_stdin__', sampleStdin ?? '');
+      py.globals.set('__sample_stdin__', typeof sampleStdin === 'string' ? sampleStdin : '');
       py.globals.set('__js_prompt__', (msg: string) => {
         const ans = window.prompt(msg || 'Введи значение для Python:');
         return ans === null ? '' : ans;
@@ -178,21 +251,31 @@ finally:
     sys.stderr = __old_stderr__
     builtins.input = __old_input__
 
-__turtle_json__ = json.dumps(_TURTLE_STATE.to_dict()) if _TURTLE_STATE.active else ''
-__tk_json__ = json.dumps(_TK_STATE.to_dict()) if _TK_STATE.active else ''
-(__buf__.getvalue(), __error_text__, __turtle_json__, __tk_json__)
+json.dumps({
+    'stdout': __buf__.getvalue(),
+    'errorText': __error_text__,
+    'turtle': _TURTLE_STATE.to_dict() if _TURTLE_STATE.active else None,
+    'tk': _TK_STATE.to_dict() if _TK_STATE.active else None,
+})
 `;
 
-      const res = (await py.runPythonAsync(wrapper)) as { toJs: () => [string, string, string, string] };
-      const [stdout, errorText, turtleJson, tkJson] = res.toJs();
-      const durationMs = Math.round(performance.now() - start);
-      const turtleState = parseJsonSafe<TurtleState>(turtleJson);
-      const tkinterState = parseJsonSafe<TkinterState>(tkJson);
+      const rawRes = await py.runPythonAsync(wrapper);
+      const parsed = parseEnvelope<{
+        stdout: string;
+        errorText: string;
+        turtle: TurtleState | null;
+        tk: TkinterState | null;
+      }>(rawRes);
 
-      if (errorText) {
+      const durationMs = Math.round(performance.now() - start);
+      const stdout = typeof parsed.stdout === 'string' ? parsed.stdout : '';
+      const turtleState = parseJsonSafe<TurtleState>(parsed.turtle);
+      const tkinterState = parseJsonSafe<TkinterState>(parsed.tk);
+
+      if (parsed.errorText) {
         return {
           stdout,
-          error: translatePythonError(errorText),
+          error: translatePythonError(parsed.errorText),
           durationMs,
           turtleState,
           tkinterState,
@@ -201,7 +284,7 @@ __tk_json__ = json.dumps(_TK_STATE.to_dict()) if _TK_STATE.active else ''
       return { stdout, durationMs, turtleState, tkinterState };
     } catch (err) {
       const durationMs = Math.round(performance.now() - start);
-      const raw = err instanceof Error ? err.message : String(err);
+      const raw = extractErrorText(err);
       return {
         stdout: '',
         error: translatePythonError(raw),
@@ -217,8 +300,9 @@ __tk_json__ = json.dumps(_TK_STATE.to_dict()) if _TK_STATE.active else ''
     const start = performance.now();
     try {
       const py = await this.init();
-      py.globals.set('__user_code__', userCode);
-      py.globals.set('__provided_inputs_json__', JSON.stringify(providedInputs));
+      const safeCode = typeof userCode === 'string' ? userCode : '';
+      py.globals.set('__user_code__', safeCode);
+      py.globals.set('__provided_inputs_json__', JSON.stringify(providedInputs || []));
 
       const wrapper = `
 import sys, io, traceback, builtins, json
@@ -269,23 +353,35 @@ finally:
     sys.stderr = __old_stderr__
     builtins.input = __old_input__
 
-__turtle_json__ = json.dumps(_TURTLE_STATE.to_dict()) if _TURTLE_STATE.active else ''
-__tk_json__ = json.dumps(_TK_STATE.to_dict()) if _TK_STATE.active else ''
-(__buf__.getvalue(), __error_text__, __waiting__, __prompt_text__, __turtle_json__, __tk_json__)
+json.dumps({
+    'stdout': __buf__.getvalue(),
+    'errorText': __error_text__,
+    'waitingForInput': __waiting__,
+    'inputPrompt': __prompt_text__,
+    'turtle': _TURTLE_STATE.to_dict() if _TURTLE_STATE.active else None,
+    'tk': _TK_STATE.to_dict() if _TK_STATE.active else None,
+})
 `;
 
-      const res = (await py.runPythonAsync(wrapper)) as {
-        toJs: () => [string, string, boolean, string, string, string];
-      };
-      const [stdout, errorText, waitingForInput, inputPrompt, turtleJson, tkJson] = res.toJs();
-      const durationMs = Math.round(performance.now() - start);
-      const turtleState = parseJsonSafe<TurtleState>(turtleJson);
-      const tkinterState = parseJsonSafe<TkinterState>(tkJson);
+      const rawRes = await py.runPythonAsync(wrapper);
+      const parsed = parseEnvelope<{
+        stdout: string;
+        errorText: string;
+        waitingForInput: boolean;
+        inputPrompt: string;
+        turtle: TurtleState | null;
+        tk: TkinterState | null;
+      }>(rawRes);
 
-      if (errorText) {
+      const durationMs = Math.round(performance.now() - start);
+      const stdout = typeof parsed.stdout === 'string' ? parsed.stdout : '';
+      const turtleState = parseJsonSafe<TurtleState>(parsed.turtle);
+      const tkinterState = parseJsonSafe<TkinterState>(parsed.tk);
+
+      if (parsed.errorText) {
         return {
           stdout,
-          error: translatePythonError(errorText),
+          error: translatePythonError(parsed.errorText),
           durationMs,
           turtleState,
           tkinterState,
@@ -294,14 +390,14 @@ __tk_json__ = json.dumps(_TK_STATE.to_dict()) if _TK_STATE.active else ''
       return {
         stdout,
         durationMs,
-        waitingForInput,
-        inputPrompt,
+        waitingForInput: Boolean(parsed.waitingForInput),
+        inputPrompt: parsed.inputPrompt || '',
         turtleState,
         tkinterState,
       };
     } catch (err) {
       const durationMs = Math.round(performance.now() - start);
-      const raw = err instanceof Error ? err.message : String(err);
+      const raw = extractErrorText(err);
       return {
         stdout: '',
         error: translatePythonError(raw),
@@ -319,7 +415,7 @@ __tk_json__ = json.dumps(_TK_STATE.to_dict()) if _TK_STATE.active else ''
     if (!this.pyodide) return { stdout: '' };
     try {
       this.pyodide.globals.set('__turtle_key__', key);
-      const res = (await this.pyodide.runPythonAsync(`
+      const rawRes = await this.pyodide.runPythonAsync(`
 import sys, io, traceback, json
 __buf__ = io.StringIO()
 __old_stdout__ = sys.stdout
@@ -334,18 +430,22 @@ except Exception:
 finally:
     sys.stdout = __old_stdout__
     sys.stderr = __old_stderr__
-(__buf__.getvalue(), __err__, json.dumps(_TURTLE_STATE.to_dict()) if _TURTLE_STATE.active else '')
-`)) as { toJs: () => [string, string, string] };
-      const [stdout, errText, turtleJson] = res.toJs();
+json.dumps({
+    'stdout': __buf__.getvalue(),
+    'errorText': __err__,
+    'turtle': _TURTLE_STATE.to_dict() if _TURTLE_STATE.active else None,
+})
+`);
+      const parsed = parseEnvelope<{ stdout: string; errorText: string; turtle: TurtleState | null }>(rawRes);
       return {
-        stdout,
-        turtleState: parseJsonSafe<TurtleState>(turtleJson),
-        error: errText ? translatePythonError(errText) : undefined,
+        stdout: parsed.stdout || '',
+        turtleState: parseJsonSafe<TurtleState>(parsed.turtle),
+        error: parsed.errorText ? translatePythonError(parsed.errorText) : undefined,
       };
     } catch (err) {
       return {
         stdout: '',
-        error: translatePythonError(err instanceof Error ? err.message : String(err)),
+        error: translatePythonError(extractErrorText(err)),
       };
     }
   }
@@ -377,7 +477,7 @@ json.dumps(_TK_STATE.to_dict()) if _TK_STATE.active else ''
     if (!this.pyodide) return { stdout: '' };
     try {
       this.pyodide.globals.set('__tk_wid__', widgetId);
-      const res = (await this.pyodide.runPythonAsync(`
+      const rawRes = await this.pyodide.runPythonAsync(`
 import sys, io, traceback, json
 __buf__ = io.StringIO()
 __old_stdout__ = sys.stdout
@@ -394,18 +494,22 @@ except Exception:
 finally:
     sys.stdout = __old_stdout__
     sys.stderr = __old_stderr__
-(__buf__.getvalue(), __err__, json.dumps(_TK_STATE.to_dict()) if _TK_STATE.active else '')
-`)) as { toJs: () => [string, string, string] };
-      const [stdout, errText, tkJson] = res.toJs();
+json.dumps({
+    'stdout': __buf__.getvalue(),
+    'errorText': __err__,
+    'tk': _TK_STATE.to_dict() if _TK_STATE.active else None,
+})
+`);
+      const parsed = parseEnvelope<{ stdout: string; errorText: string; tk: TkinterState | null }>(rawRes);
       return {
-        stdout,
-        tkinterState: parseJsonSafe<TkinterState>(tkJson),
-        error: errText ? translatePythonError(errText) : undefined,
+        stdout: parsed.stdout || '',
+        tkinterState: parseJsonSafe<TkinterState>(parsed.tk),
+        error: parsed.errorText ? translatePythonError(parsed.errorText) : undefined,
       };
     } catch (err) {
       return {
         stdout: '',
-        error: translatePythonError(err instanceof Error ? err.message : String(err)),
+        error: translatePythonError(extractErrorText(err)),
       };
     }
   }
@@ -416,7 +520,7 @@ finally:
     if (!this.pyodide) return { stdout: '' };
     try {
       this.pyodide.globals.set('__tk_wid__', widgetId);
-      const res = (await this.pyodide.runPythonAsync(`
+      const rawRes = await this.pyodide.runPythonAsync(`
 import sys, io, traceback, json
 __buf__ = io.StringIO()
 __old_stdout__ = sys.stdout
@@ -433,18 +537,22 @@ except Exception:
 finally:
     sys.stdout = __old_stdout__
     sys.stderr = __old_stderr__
-(__buf__.getvalue(), __err__, json.dumps(_TK_STATE.to_dict()) if _TK_STATE.active else '')
-`)) as { toJs: () => [string, string, string] };
-      const [stdout, errText, tkJson] = res.toJs();
+json.dumps({
+    'stdout': __buf__.getvalue(),
+    'errorText': __err__,
+    'tk': _TK_STATE.to_dict() if _TK_STATE.active else None,
+})
+`);
+      const parsed = parseEnvelope<{ stdout: string; errorText: string; tk: TkinterState | null }>(rawRes);
       return {
-        stdout,
-        tkinterState: parseJsonSafe<TkinterState>(tkJson),
-        error: errText ? translatePythonError(errText) : undefined,
+        stdout: parsed.stdout || '',
+        tkinterState: parseJsonSafe<TkinterState>(parsed.tk),
+        error: parsed.errorText ? translatePythonError(parsed.errorText) : undefined,
       };
     } catch (err) {
       return {
         stdout: '',
-        error: translatePythonError(err instanceof Error ? err.message : String(err)),
+        error: translatePythonError(extractErrorText(err)),
       };
     }
   }
@@ -476,7 +584,8 @@ json.dumps(_TK_STATE.to_dict()) if _TK_STATE.active else ''
     const start = performance.now();
     try {
       const py = await this.init();
-      py.globals.set('__user_code__', userCode);
+      const safeCode = typeof userCode === 'string' ? userCode : '';
+      py.globals.set('__user_code__', safeCode);
       py.globals.set('__test_code__', task.testCode || '');
       py.globals.set('__test_mode__', task.testMode);
       py.globals.set('__expected_stdout__', task.expectedStdout || '');
@@ -607,26 +716,38 @@ finally:
     sys.stderr = __old_stderr__
     builtins.input = __old_input__
 
-__turtle_json__ = json.dumps(_TURTLE_STATE.to_dict()) if _TURTLE_STATE.active else ''
-__tk_json__ = json.dumps(_TK_STATE.to_dict()) if _TK_STATE.active else ''
-(__first_stdout__, __error_text__, __passed__, __feedback__, __turtle_json__, __tk_json__)
+json.dumps({
+    'stdout': __first_stdout__,
+    'errorText': __error_text__,
+    'passed': __passed__,
+    'feedback': __feedback__,
+    'turtle': _TURTLE_STATE.to_dict() if _TURTLE_STATE.active else None,
+    'tk': _TK_STATE.to_dict() if _TK_STATE.active else None,
+})
 `;
 
-      const res = (await py.runPythonAsync(wrapper)) as {
-        toJs: () => [string, string, boolean, string, string, string];
-      };
-      const [stdout, errorText, passed, feedback, turtleJson, tkJson] = res.toJs();
-      const durationMs = Math.round(performance.now() - start);
-      const turtleState = parseJsonSafe<TurtleState>(turtleJson);
-      const tkinterState = parseJsonSafe<TkinterState>(tkJson);
+      const rawRes = await py.runPythonAsync(wrapper);
+      const parsed = parseEnvelope<{
+        stdout: string;
+        errorText: string;
+        passed: boolean;
+        feedback: string;
+        turtle: TurtleState | null;
+        tk: TkinterState | null;
+      }>(rawRes);
 
-      if (errorText) {
+      const durationMs = Math.round(performance.now() - start);
+      const stdout = typeof parsed.stdout === 'string' ? parsed.stdout : '';
+      const turtleState = parseJsonSafe<TurtleState>(parsed.turtle);
+      const tkinterState = parseJsonSafe<TkinterState>(parsed.tk);
+
+      if (parsed.errorText) {
         return {
           stdout,
-          error: translatePythonError(errorText),
+          error: translatePythonError(parsed.errorText),
           durationMs,
           passed: false,
-          feedback,
+          feedback: parsed.feedback || 'В коде есть ошибка — исправь её и проверь снова.',
           turtleState,
           tkinterState,
         };
@@ -634,14 +755,14 @@ __tk_json__ = json.dumps(_TK_STATE.to_dict()) if _TK_STATE.active else ''
       return {
         stdout,
         durationMs,
-        passed,
-        feedback,
+        passed: Boolean(parsed.passed),
+        feedback: parsed.feedback || '',
         turtleState,
         tkinterState,
       };
     } catch (err) {
       const durationMs = Math.round(performance.now() - start);
-      const raw = err instanceof Error ? err.message : String(err);
+      const raw = extractErrorText(err);
       return {
         stdout: '',
         error: translatePythonError(raw),

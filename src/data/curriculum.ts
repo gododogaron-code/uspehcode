@@ -170,10 +170,71 @@ const RAW_CURRICULUM: LearningModule[] = [
   ...BEGINNER_RAW_MODULES,
 ];
 
+function hashString(str: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+/**
+ * Deterministically shuffles answer options for a list of quiz questions so
+ * correct answers are evenly distributed across A/B/C/D (~25% each) and never
+ * repeat the same letter consecutively.
+ */
+function balanceQuizList(questions: QuizQuestion[]): QuizQuestion[] {
+  let prevTarget = -1;
+  return questions.map((q, idx) => {
+    const n = q.options.length;
+    if (n <= 1 || q.correctIndex < 0 || q.correctIndex >= n) return q;
+
+    const seed = hashString(`${q.id}:${idx}`);
+    let targetIdx = (seed + idx) % n;
+    if (targetIdx === prevTarget) {
+      targetIdx = (targetIdx + 1) % n;
+    }
+    prevTarget = targetIdx;
+
+    const correctOpt = q.options[q.correctIndex];
+    const others = q.options.filter((_, i) => i !== q.correctIndex);
+
+    // Deterministic Fisher-Yates shuffle on distractors
+    let s = seed ^ 0x9e3779b9;
+    for (let i = others.length - 1; i > 0; i--) {
+      s = Math.imul(s ^ (s >>> 15), 2246822519) >>> 0;
+      const j = s % (i + 1);
+      [others[i], others[j]] = [others[j], others[i]];
+    }
+
+    const nextOptions: string[] = [];
+    let otherCursor = 0;
+    for (let i = 0; i < n; i++) {
+      if (i === targetIdx) {
+        nextOptions.push(correctOpt);
+      } else {
+        nextOptions.push(others[otherCursor++]);
+      }
+    }
+
+    return {
+      ...q,
+      options: nextOptions,
+      correctIndex: targetIdx,
+    };
+  });
+}
+
 export const CURRICULUM: LearningModule[] = RAW_CURRICULUM.map((m) => ({
   ...m,
+  quizzes: balanceQuizList(m.quizzes),
   tasks: enrichTasks(m.tasks),
-  exam: { ...m.exam, tasks: enrichTasks(m.exam.tasks) },
+  exam: {
+    ...m.exam,
+    questions: balanceQuizList(m.exam.questions),
+    tasks: enrichTasks(m.exam.tasks),
+  },
 }));
 
 export function getModulesByCourse(courseId: CourseId): LearningModule[] {

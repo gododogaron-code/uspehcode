@@ -105,6 +105,33 @@ export function translatePythonError(raw: string): FriendlyError {
     };
   }
 
+  if (cleanRaw.includes('AttributeError')) {
+    const match = cleanRaw.match(/has no attribute '([^']+)'/);
+    const attr = match ? match[1] : 'команда';
+    return {
+      title: `Неизвестная команда «.${attr}» (AttributeError)`,
+      explanation: `У этого объекта нет команды «${attr}». Скорее всего, в названии метода есть опечатка (например, forword вместо forward).`,
+      hint: `Проверь точное написание команды «.${attr}()» по буквам в шпаргалке!`,
+      rawError: cleanRaw,
+    };
+  }
+
+  if (
+    cleanRaw.includes('Pyodide') ||
+    cleanRaw.includes('CDN') ||
+    cleanRaw.includes('Failed to fetch') ||
+    cleanRaw.includes('WebAssembly') ||
+    cleanRaw.includes('Load failed') ||
+    cleanRaw.includes('NetworkError')
+  ) {
+    return {
+      title: 'Не удалось загрузить компилятор Python',
+      explanation: 'Браузер не смог скачать движок Python (Pyodide) из сети — возможно, интернет прервался или заблокирован CDN.',
+      hint: 'Нажми «Запустить» ещё раз или обнови страницу (F5). Если проблема повторяется — проверь подключение к интернету.',
+      rawError: cleanRaw,
+    };
+  }
+
   if (cleanRaw.includes('KeyError')) {
     return {
       title: 'Ключ не найден в словаре (KeyError)',

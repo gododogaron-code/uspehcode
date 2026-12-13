@@ -135,19 +135,23 @@ export const TkinterWindowPreview: React.FC<TkinterWindowPreviewProps> = ({
 }) => {
   const [state, setState] = useState<TkinterState>(initialState);
   const [lastStdout, setLastStdout] = useState<string>('');
+  const [lastError, setLastError] = useState<string>('');
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     setState(initialState);
     setLastStdout('');
+    setLastError('');
   }, [initialState]);
 
   const handleButtonClick = async (id: string) => {
     if (!interactive || busy) return;
     setBusy(true);
+    setLastError('');
     const res = await pyodideService.triggerTkButton(id);
     if (res.tkinterState) setState(res.tkinterState);
     if (res.stdout) setLastStdout((prev) => (prev ? `${prev}\n${res.stdout}` : res.stdout));
+    if (res.error) setLastError(`${res.error.title}: ${res.error.explanation}`);
     setBusy(false);
   };
 
@@ -453,6 +457,12 @@ export const TkinterWindowPreview: React.FC<TkinterWindowPreviewProps> = ({
                 <div className="text-white">{mb.message}</div>
               </div>
             ))}
+          </div>
+        )}
+
+        {lastError && (
+          <div className="w-full p-2 border border-[var(--dos-red)] text-xs text-accent-red font-code">
+            {lastError}
           </div>
         )}
 

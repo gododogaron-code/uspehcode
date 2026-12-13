@@ -153,6 +153,14 @@ export const PlaygroundView: React.FC<PlaygroundViewProps> = ({
                   <div className="font-bold text-accent-red text-sm flex items-center gap-1.5"><RetroIcon icon="bug" size={15} /> {result.error.title}</div>
                   <div className="text-xs">{result.error.explanation}</div>
                   <div className="text-xs text-accent-amber flex items-center gap-1.5"><RetroIcon icon="bulb" size={14} /> {result.error.hint}</div>
+                  {result.error.rawError && (
+                    <details className="text-[11px] opacity-80 pt-1">
+                      <summary className="cursor-pointer">Показать техническую ошибку Python</summary>
+                      <pre className="mt-1 font-code whitespace-pre-wrap overflow-x-auto text-accent-red">
+                        {result.error.rawError}
+                      </pre>
+                    </details>
+                  )}
                 </div>
               )}
 
